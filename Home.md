@@ -1,12 +1,19 @@
 # Forsetti Framework Wiki
 
-Forsetti is a native Apple modular runtime framework for iOS and macOS apps.
-This wiki is the integration and operations handbook for teams adopting Forsetti.
+Forsetti is a native Apple modular runtime framework for iOS and macOS applications.
+It gives host apps a consistent way to discover, validate, unlock, activate, and render feature modules while keeping architecture boundaries strict and enforceable.
+
+Current architecture emphasizes:
+
+- Shell-owned UI guardrails (module UI is additive through approved contribution surfaces).
+- Contract-first module boundaries and runtime policy gates.
+- Multi-module runtime state with explicit UI module selection.
 
 ## Start Here
 
 - New to Forsetti: [Repository README](Repository-README)
 - Integrating into an app: [Developer Guide](Developer-Guide)
+- Building or reviewing runtime integrations: [Runtime API Reference](Runtime-API-Reference)
 - Enforcing architecture and OOP guardrails: [Forsetti Developer Guide](Forsetti-Developer-Guide)
 - Building modules: [8 Module Authoring Guide](8-Module-Authoring-Guide)
 - Runtime setup: [7 Runtime Bootstrapping](7-Runtime-Bootstrapping)
@@ -53,7 +60,7 @@ This wiki is the integration and operations handbook for teams adopting Forsetti
 
 ## Source of Truth
 
-These pages are generated and curated from repository docs and code:
+Wiki content is derived from repository docs and source:
 
 - `README.md`
 - `guide.md`

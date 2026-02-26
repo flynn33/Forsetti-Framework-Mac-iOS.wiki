@@ -73,6 +73,7 @@ Run from repo root:
 
 - `.github/workflows/guardrails.yml`
   - Runs tests + SwiftLint on push and pull request.
+  - Runs an iOS Simulator package build (`ForsettiFramework-Package`) to match CI/runtime guardrail expectations.
   - Uses macOS runner and installs SwiftLint via Homebrew.
 
 - `.github/workflows/publish-wiki.yml`

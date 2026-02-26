@@ -34,6 +34,7 @@ This page maps public Forsetti runtime APIs to source files so integrators can q
 - `ModuleManager`
   - Discover/activate/deactivate modules.
   - Enforces compatibility and entitlement checks.
+  - Tracks `enabledServiceModuleIDs`, `enabledUIModuleIDs`, and `activeUIModuleID`.
   - Source: `Sources/ForsettiCore/Runtime/ModuleManager.swift`
 - `ModuleRegistry`
   - Registers `entryPoint` -> module factory.
@@ -94,10 +95,23 @@ This page maps public Forsetti runtime APIs to source files so integrators can q
   - Publishes merged surface state for host views.
   - Source: `Sources/ForsettiCore/UI/UISurfaceManager.swift`
 
+Notes:
+
+- `CompatibilityChecker` reserves capability `ui_theme_mask` for the framework shell.
+- `ModuleManager` sanitizes module UI contributions so shell-owned theme controls are not overridden.
+
 ## Context, Eventing, Services
 
 - `ForsettiContext`
-  - Exposes `eventBus`, `services`, `logger`, `router` to modules.
+  - Exposes `services`, `logger`, and `router`.
+  - Event operations are mediated through context methods:
+    - `publishFrameworkEvent(...)`
+    - `sendModuleMessage(from:to:type:payload:)`
+    - `subscribeToModuleMessages(...)`
+    - `subscribeToFrameworkEvents(...)`
+  - Source: `Sources/ForsettiCore/Runtime/ForsettiContext.swift`
+- `ModuleCommunicationGuard`
+  - `DefaultModuleCommunicationGuard` denies invalid/self-targeted/reserved-namespace module messages.
   - Source: `Sources/ForsettiCore/Runtime/ForsettiContext.swift`
 - Eventing:
   - `ForsettiEvent`, `ForsettiEventBus`, `InMemoryEventBus`, `SubscriptionToken`
