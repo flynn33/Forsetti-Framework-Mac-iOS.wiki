@@ -1,4 +1,4 @@
-# 11. Entitlements and Monetization
+## 11. Entitlements and Monetization
 
 `ForsettiEntitlementProvider` controls lock/unlock decisions:
 

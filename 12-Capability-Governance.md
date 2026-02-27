@@ -1,4 +1,4 @@
-# 12. Capability Governance
+## 12. Capability Governance
 
 Use capability policy as least-privilege control.
 

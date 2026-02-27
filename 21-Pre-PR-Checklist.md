@@ -1,4 +1,4 @@
-# 21. Pre-PR Checklist
+## 21. Pre-PR Checklist
 
 - New code follows integration-only policy.
 - No Forsetti internal source edits.

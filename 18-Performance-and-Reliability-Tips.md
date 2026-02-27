@@ -1,4 +1,4 @@
-# 18. Performance and Reliability Tips
+## 18. Performance and Reliability Tips
 
 - Keep module `start` work lightweight; move heavy operations to async tasks.
 - Avoid blocking main actor in UI modules.

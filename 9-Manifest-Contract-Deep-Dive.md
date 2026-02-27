@@ -1,4 +1,4 @@
-# 9. Manifest Contract Deep Dive
+## 9. Manifest Contract Deep Dive
 
 Required manifest keys:
 

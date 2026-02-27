@@ -1,4 +1,4 @@
-# 14. Eventing Patterns
+## 14. Eventing Patterns
 
 Use the event bus for low-coupling module interactions:
 

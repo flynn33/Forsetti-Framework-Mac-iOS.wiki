@@ -1,4 +1,4 @@
-# 3. Core Design Principles
+## 3. Core Design Principles
 
 Forsetti integrations should preserve:
 

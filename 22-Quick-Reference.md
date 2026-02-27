@@ -1,4 +1,4 @@
-# 22. Quick Reference
+## 22. Quick Reference
 
 Essential order of operations:
 

@@ -1,4 +1,4 @@
-# 15. Quality Gates in Consumer Repositories
+## 15. Quality Gates in Consumer Repositories
 
 Every app using Forsetti should enforce:
 

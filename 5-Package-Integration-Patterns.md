@@ -1,4 +1,4 @@
-# 5. Package Integration Patterns
+## 5. Package Integration Patterns
 
 ### 5.1 Choose Products
 

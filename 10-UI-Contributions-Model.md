@@ -1,4 +1,4 @@
-# 10. UI Contributions Model
+## 10. UI Contributions Model
 
 `ForsettiUIModule` can contribute:
 

@@ -1,4 +1,4 @@
-# 6. Recommended App Architecture
+## 6. Recommended App Architecture
 
 Example consumer layout:
 

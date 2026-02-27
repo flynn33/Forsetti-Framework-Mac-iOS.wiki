@@ -1,4 +1,4 @@
-# 20. Upgrade and Change Management
+## 20. Upgrade and Change Management
 
 Before upgrading Forsetti version:
 

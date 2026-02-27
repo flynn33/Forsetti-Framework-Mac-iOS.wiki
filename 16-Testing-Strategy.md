@@ -1,4 +1,4 @@
-# 16. Testing Strategy
+## 16. Testing Strategy
 
 Minimum test categories:
 

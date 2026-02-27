@@ -1,4 +1,4 @@
-# 2. Integration Contract (Non-Negotiable)
+## 2. Integration Contract (Non-Negotiable)
 
 Forsetti is a sealed framework for consumer apps.
 

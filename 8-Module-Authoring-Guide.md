@@ -1,4 +1,4 @@
-# 8. Module Authoring Guide
+## 8. Module Authoring Guide
 
 ### 8.1 Service Module Template
 

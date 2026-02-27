@@ -1,4 +1,4 @@
-# 4. Public Concepts and Mental Model
+## 4. Public Concepts and Mental Model
 
 Forsetti runtime model:
 

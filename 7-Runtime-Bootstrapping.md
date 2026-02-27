@@ -1,4 +1,4 @@
-# 7. Runtime Bootstrapping
+## 7. Runtime Bootstrapping
 
 ### 7.1 Manual Runtime Assembly
 

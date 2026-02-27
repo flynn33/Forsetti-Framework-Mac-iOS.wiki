@@ -1,4 +1,4 @@
-# 1. Scope and Audience
+## 1. Scope and Audience
 
 Use this document if your team is:
 

@@ -1,4 +1,4 @@
-# 13. Services and Dependency Injection
+## 13. Services and Dependency Injection
 
 Use `ForsettiServiceContainer` to provide app services to modules.
 
