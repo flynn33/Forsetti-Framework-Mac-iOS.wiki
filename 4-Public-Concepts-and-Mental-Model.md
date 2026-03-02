@@ -5,7 +5,10 @@ Forsetti runtime model:
 1. Your app registers module factories (`entryPoint` -> factory closure).
 2. Runtime discovers module manifests from a bundle resource directory.
 3. Runtime checks compatibility and entitlement rules.
-4. Runtime activates service modules and at most one UI module.
+4. Runtime activates modules according to the deployment pattern in use:
+   - **Single-module app**: The one `ForsettiUIModule` (which carries the full app UI) is activated; the framework runs silently.
+   - **Multi-module single application**: All service modules and exactly one UI module are activated simultaneously; framework still runs silently.
+   - **Developer testing**: One module (application) is active at a time, selectable via framework controls.
 5. UI contributions are surfaced via shared UI state (`UISurfaceManager`).
 
 Key public contracts:

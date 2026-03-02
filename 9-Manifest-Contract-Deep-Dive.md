@@ -61,6 +61,6 @@ Forsetti evaluates:
 - runtime platform support.
 - min/max Forsetti version range.
 - capability policy decisions.
-- single-active UI module behavior warnings.
+- UI module activation policy checks (one UI module per single application in multi-module deployments).
 
 A module is activatable only when the compatibility report has no error-severity issues.
