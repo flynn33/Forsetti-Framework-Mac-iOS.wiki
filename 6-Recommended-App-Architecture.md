@@ -6,13 +6,13 @@ Choose the pattern that matches your use case before designing your target layou
 
 **Pattern A — Single-Module App (most common)**
 
-One `ForsettiUIModule` includes the complete application UI.
+One `ForsettiAppModule` includes the complete application UI.
 The framework loads silently; end users see only the module's UI.
 Framework controls are hidden in production; errors go to the framework error log.
 Updates are delivered by swapping the module.
 
 ```
-MyAppHost target  ->  MyAppModule (ForsettiUIModule with full app UI)
+MyAppHost target  ->  MyAppModule (ForsettiAppModule with full app UI)
 ```
 
 **Pattern B — Multi-Module Single Application**
