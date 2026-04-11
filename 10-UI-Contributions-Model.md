@@ -7,6 +7,9 @@
 - `viewInjections`: host slot view declarations (`slot`, `viewID`, `priority`).
 - `overlaySchema`: pointers and routes for navigation/overlay behavior.
 
+`ForsettiHostTemplate` and host-root examples in this wiki are reference host surfaces.
+They do not imply a framework-only SwiftUI privilege or a prohibition on SwiftUI in app-owned UI modules.
+
 ### 10.1 View Injection Pattern
 
 Your host app should register concrete SwiftUI views by `viewID`:

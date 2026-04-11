@@ -39,6 +39,9 @@ public final class OrdersSyncModule: ForsettiModule {
 
 ### 8.2 UI Module Template
 
+A dedicated UI module may implement real application UI using SwiftUI.
+The `uiContributions` contract governs integration points, but it does not prohibit module-owned SwiftUI screens.
+
 ```swift
 import ForsettiCore
 

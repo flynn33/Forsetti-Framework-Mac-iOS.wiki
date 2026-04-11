@@ -21,6 +21,7 @@ One dedicated UI module + one or more service modules constitute a single applic
 The framework enforces one active UI module at a time.
 All service modules run simultaneously.
 The framework still runs silently.
+The dedicated UI module may contain SwiftUI-based UI and other appropriate Apple-native UI technologies.
 
 ```
 MyAppHost target  ->  MyAppUIModule + MyAppServiceModuleA + MyAppServiceModuleB

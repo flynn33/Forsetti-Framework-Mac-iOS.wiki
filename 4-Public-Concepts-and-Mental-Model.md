@@ -7,7 +7,7 @@ Forsetti runtime model:
 3. Runtime checks compatibility and entitlement rules.
 4. Runtime activates modules according to the deployment pattern in use:
    - **Single-module app**: The one `ForsettiAppModule` (which carries the full app UI) is activated; the framework runs silently.
-   - **Multi-module single application**: All service modules and exactly one UI module are activated simultaneously; framework still runs silently.
+   - **Multi-module single application**: All service modules and exactly one UI module are activated simultaneously; framework still runs silently. The dedicated UI module may implement the app UI with SwiftUI.
    - **Developer testing**: One module (application) is active at a time, selectable via framework controls.
 5. UI contributions are surfaced via shared UI state (`UISurfaceManager`).
 
