@@ -1,43 +1,29 @@
-## Forsetti Wiki
+# Forsetti Wiki
+
+## Start Here
 
 - [Home](Home)
-- [Repository README](Repository-README)
-- [Developer Guide](Developer-Guide)
-- [Forsetti Developer Guide](Forsetti-Developer-Guide)
+- [Architecture Overview](Architecture-Overview)
+- [Integration Patterns](Integration-Patterns)
+- [Xcode Templates](Xcode-Templates)
 
-## Core Topics
+## Runtime Model
 
-- [1 Scope and Audience](1-Scope-and-Audience)
-- [2 Integration Contract](2-Integration-Contract-Non-Negotiable)
-- [3 Core Design Principles](3-Core-Design-Principles)
-- [4 Concepts and Mental Model](4-Public-Concepts-and-Mental-Model)
-- [5 Package Integration Patterns](5-Package-Integration-Patterns)
-- [6 Recommended App Architecture](6-Recommended-App-Architecture)
+- [Runtime Lifecycle](Runtime-Lifecycle)
+- [Module Model and Manifests](Module-Model-and-Manifests)
+- [Host UI and Surfaces](Host-UI-and-Surfaces)
+- [Entitlements and Capabilities](Entitlements-and-Capabilities)
+- [Services, Events, and Diagnostics](Services-Events-and-Diagnostics)
 
-## Build with Forsetti
+## Delivery
 
-- [7 Runtime Bootstrapping](7-Runtime-Bootstrapping)
-- [8 Module Authoring](8-Module-Authoring-Guide)
-- [9 Manifest Contract](9-Manifest-Contract-Deep-Dive)
-- [10 UI Contributions](10-UI-Contributions-Model)
-- [11 Entitlements and Monetization](11-Entitlements-and-Monetization)
-- [12 Capability Governance](12-Capability-Governance)
-- [13 Services and DI](13-Services-and-Dependency-Injection)
-- [14 Eventing Patterns](14-Eventing-Patterns)
+- [Testing and Guardrails](Testing-and-Guardrails)
+- [Operational Workflows](Operational-Workflows)
+- [Security, Privacy, and Reliability](Security-Privacy-and-Reliability)
+- [Troubleshooting](Troubleshooting)
 
-## Operate and Govern
+## Reference
 
-- [15 Quality Gates](15-Quality-Gates-in-Consumer-Repositories)
-- [16 Testing Strategy](16-Testing-Strategy)
-- [17 Security and Privacy](17-Security-and-Privacy-Guidance)
-- [18 Performance and Reliability](18-Performance-and-Reliability-Tips)
-- [19 Troubleshooting](19-Troubleshooting)
-- [20 Upgrade and Change Management](20-Upgrade-and-Change-Management)
-- [21 Pre-PR Checklist](21-Pre-PR-Checklist)
-- [22 Quick Reference](22-Quick-Reference)
-
-## Repository References
-
-- [Runtime API Reference](Runtime-API-Reference)
-- [Repository Structure and Tooling](Repository-Structure-and-Tooling)
+- [API Reference](API-Reference)
+- [Glossary and Checklists](Glossary-and-Checklists)
 - [License](License)

@@ -1,557 +1,112 @@
-# Forsetti Framework
-
-Forsetti is a native Apple modular runtime framework for iOS and macOS applications.
-It gives host apps a consistent way to discover, validate, unlock, activate, and render feature modules while keeping architecture boundaries strict and enforceable.
-_Last updated: February 27, 2026_
-
-**Current Version: 0.1.0** <!-- x-release-please-version -->
-
-[View Changelog](CHANGELOG.md) | [All Releases](https://github.com/flynn33/Forsetti-Framework/releases)
-
----
-
-If you are evaluating Forsetti, start here.
-If you are implementing with Forsetti, this README is the canonical high-level reference.
-
-## Table of Contents
-
-1. What Forsetti Is
-2. Who This Is For
-3. The Problem It Solves
-4. Design Principles
-5. Integration Contract (What You Can and Cannot Do)
-6. Package Structure
-7. Core Runtime Concepts
-8. Why Dependency Rules Are Strict
-9. Import Rules and Why They Exist
-10. Quick Start
-11. Module Authoring Workflow
-12. Manifest Contract
-13. Entitlements and Paid Modules
-14. Capability Governance
-15. OOP and Modularity Rules
-16. Architecture Guardrails (Lint, Tests, CI)
-17. Recommended Consumer-Repo Guardrails
-18. Troubleshooting
-19. FAQ
-20. Additional Documentation
-21. License
-22. Xcode Template (Optional)
-
-## 1) What Forsetti Is
-
-Forsetti is a framework for modular app composition.
-It is built around these capabilities:
-
-- Module discovery from bundled manifests.
-- Compatibility validation before activation.
-- Entitlement-aware module locking/unlocking.
-- Flexible module activation with clear deployment patterns (see below).
-- Structured UI contributions (toolbar, theme tokens, overlays, view injection).
-- Native host integration with Swift and SwiftUI.
-
-Forsetti currently targets:
-
-- iOS
-- macOS
-
-### Framework Identity Clarification
-
-Forsetti is a modularity-first, object-oriented framework for building iOS and macOS applications in Xcode using Apple-native tools, libraries, and frameworks only.
-This includes Swift, SwiftUI, Metal, and other Apple-native technologies used in the correct module or architectural layer.
-
-## 2) Who This Is For
-
-Forsetti is designed for:
-
-- **Teams building monetized iOS and macOS apps** that need clean module boundaries, entitlement-gated features, and scalable architecture.
-- **Solo developers shipping modular applications** who want runtime governance without building custom infrastructure.
-- **Organizations managing multi-app portfolios** that want a shared modular runtime across products.
-
-Forsetti is proprietary software. Evaluation for internal assessment is permitted. Production or commercial use requires a written license from James Daley (see section 21 for details).
-
-If you are evaluating Forsetti, start with the Quick Start (section 10) and the Xcode template (section 22).
-
-## 3) The Problem It Solves
-
-In many apps, feature code grows into tightly coupled systems where:
-
-- UI and domain logic bleed into each other.
-- Purchases/entitlements are bolted on late.
-- Feature toggles and module activation become ad-hoc.
-- “Temporary” dependencies become permanent architecture debt.
-
-Forsetti addresses this by enforcing module contracts and runtime policy up front.
-The goal is controlled extensibility without losing architectural integrity.
-
-## 4) Design Principles
-
-Forsetti is opinionated by design.
-These principles are intentional constraints, not suggestions.
-
-- Native-first: Swift, SwiftPM/Xcode, Apple frameworks.
-- Contract-first: modules integrate through explicit protocols and manifests.
-- Boundary-first: dependency direction is intentional and enforced.
-- Policy-first: compatibility, capabilities, and entitlements are runtime gates.
-- Host-agnostic modules: features should be plug-in style, not host-wired.
-
-## 4b) Deployment Patterns
-
-Forsetti supports four deployment patterns. Choose the one that matches your use case.
-
-### Pattern A — Single-Module App (most common)
-
-The app is a single `ForsettiAppModule` that includes the complete application UI.
-The framework loads silently in the background.
-End users see only the module's UI and have no awareness of the framework.
-Framework controls (Home, Settings) are hidden in production.
-Framework errors go silently to the framework error log.
-Updates are delivered by swapping the module with a new version.
-
-> This is the expected pattern for the vast majority of apps built on Forsetti.
-
-### Pattern B — Multi-Module Single Application
-
-The application is composed of multiple modules: exactly one UI module plus one or more service modules.
-The UI module carries the application's UI.
-All service modules run simultaneously alongside the UI module.
-The framework enforces one active UI module at a time for this pattern.
-The framework still runs silently; end users see only the UI module's interface.
-
-In the multi-module single-application pattern, the application is composed of exactly one dedicated UI module plus one or more service modules.
-The dedicated UI module carries the application's user interface.
-That UI module may use SwiftUI and other Apple-native UI frameworks and tools.
-Service modules remain separate from the UI module.
-
-> Use this pattern when your application requires background services (data sync, analytics, etc.) that are cleanly separated from the UI.
-
-### Pattern C — Developer Testing (multiple single-module apps)
-
-A developer loads multiple different single-module apps on one framework instance for testing.
-Each module represents a separate application and may have its own UI.
-Only one module is active at a time since each represents a different application.
-Framework controls (Home, Settings, module switcher) remain visible so the developer can switch between apps.
-
-> This is a development and QA pattern, not intended for production deployment.
-
-### Pattern D — Dashboard Deployment (end-user multi-app)
-
-Multiple separate applications are hosted on one framework for end-user access.
-Framework controls may remain visible to allow users to navigate between applications.
-A dedicated UI module for the dashboard itself is recommended.
-
-> Use this pattern for portal or launcher-style apps where end users explicitly switch between multiple applications.
-
-## 5) Integration Contract (What You Can and Cannot Do)
-
-Forsetti is meant to be consumed as a sealed framework.
-
-Allowed:
-
-- Use Forsetti public package products and public APIs.
-- Build app-owned modules in your own targets.
-- Compose host runtime/services through public extension points.
-- Request upstream enhancements if an extension point is missing.
-
-Not allowed:
-
-- Modifying Forsetti internals for app-specific behavior.
-- Copying Forsetti source files into your app and patching them.
-- Backdoor coupling from app targets into Forsetti internals.
-
-Decision rule:
-
-- If a solution requires changing Forsetti internals in your app repo, the solution is out of policy.
-
-## 6) Package Structure
-
-Forsetti ships as multiple products/targets with clear responsibilities:
-
-- `ForsettiCore`
-  - Runtime contracts, models, compatibility checks, activation orchestration.
-  - Platform-agnostic logic only.
-- `ForsettiPlatform`
-  - Native platform service adapters and entitlement implementations.
-- `ForsettiModulesExample`
-  - Example modules + manifests for reference and testing.
-- `ForsettiHostTemplate`
-  - SwiftUI host controller/views for module discovery and activation UI.
-
-## 7) Core Runtime Concepts
-
-Forsetti flow at runtime:
-
-1. Build a `ModuleRegistry` with entry-point factories.
-2. Boot `ForsettiRuntime` with services, entitlement provider, and policy.
-3. Load manifests from a bundle subdirectory.
-4. Validate each manifest for compatibility/capability/version constraints.
-5. Activate eligible modules.
-6. Reflect UI contributions through `UISurfaceManager`.
-7. React to entitlement changes and reconcile active modules.
-
-Core contracts:
-
-- `ForsettiModule`, `ForsettiAppModule`, and `ForsettiUIModule`
-- `ModuleManifest`, `ModuleDescriptor`
-- `ModuleRegistry`
-- `ManifestLoader`
-- `CompatibilityChecker`
-- `CapabilityPolicy`
-- `ActivationStore`
-- `ForsettiEntitlementProvider`
-- `ForsettiServiceProviding` / `ForsettiServiceContainer`
-
-## 8) Why Dependency Rules Are Strict
-
-A rule like “X must not import Y” means:
-
-- X is not allowed to compile against Y.
-- X must remain independent of Y’s behavior and release cycle.
-- Any required behavior must be expressed via contracts and dependency injection instead.
-
-This protects:
-
-- Stability: lower layers are insulated from upper-layer churn.
-- Testability: domain/runtime can be tested without UI/store frameworks.
-- Portability: core logic stays reusable across hosts.
-- Build health: fewer transitive dependencies and fewer cycles.
-- Team velocity: clear ownership boundaries reduce merge conflicts.
-
-Without these rules, architectures drift into hidden coupling and regress quickly.
-
-## 9) Import Rules and Why They Exist
-
-These are enforced in this repo via lint/tests.
-They are intentionally strict.
-
-### `ForsettiCore` must not import:
-
-- `ForsettiPlatform`, `ForsettiModulesExample`, `ForsettiHostTemplate`
-- `SwiftUI`, `UIKit`, `AppKit`, `StoreKit`
-
-Why:
-
-- Core is the architecture foundation.
-- If Core depends on UI/platform/commerce frameworks, every consumer inherits that coupling.
-- Core must remain pure runtime/domain to stay stable and reusable.
-
-### `ForsettiPlatform` must not import:
-
-- `ForsettiModulesExample`, `ForsettiHostTemplate`
-- `SwiftUI`, `UIKit`, `AppKit`
-
-Why:
-
-- Platform layer should implement service adapters, not host presentation concerns.
-- Prevents “adapter layer” from drifting into app UI orchestration.
-
-### `ForsettiModulesExample` must not import:
-
-- `ForsettiPlatform`, `ForsettiHostTemplate`
-- `SwiftUI`, `UIKit`, `AppKit`, `StoreKit`
-
-Why:
-
-- Example modules should demonstrate module contracts, not internal host/platform coupling.
-- Keeps sample modules portable and pedagogical.
-
-### `ForsettiHostTemplate` must not import:
-
-- `ForsettiModulesExample`
-
-Why:
-
-- Host must remain generic and work with any valid module set.
-- Prevents accidental hardcoding to sample implementations.
-
-Important clarification:
-Layer and target import restrictions in Forsetti are architectural boundary rules.
-They are not global bans on Apple-native frameworks in app-owned modules.
-A consumer application may build app-owned Forsetti-compatible modules in its own targets and may use Apple-native frameworks that are appropriate to each module's responsibility, provided those frameworks are used in the correct module or architectural layer.
-
-## 10) Quick Start
-
-```swift
-import ForsettiCore
-import ForsettiPlatform
-import ForsettiModulesExample
-import ForsettiHostTemplate
-
-let registry = ModuleRegistry()
-ExampleModuleRegistry.registerAll(into: registry)
-
-let entitlementProvider = ForsettiEntitlementProviderFactory.makeDefault(
-    macOSUnlockedProductIDs: ["com.forsetti.iap.example-ui"]
-)
-
-let controller = ForsettiHostTemplateBootstrap.makeController(
-    manifestsBundle: ExampleModuleResources.bundle,
-    moduleRegistry: registry,
-    entitlementProvider: entitlementProvider
-)
-
-let rootView = ForsettiHostRootView(controller: controller)
+# Forsetti Framework Wiki
+
+![Swift 5.10](https://img.shields.io/badge/Swift-5.10-F05138?logo=swift&logoColor=white)
+![iOS 17](https://img.shields.io/badge/iOS-17+-111111?logo=apple&logoColor=white)
+![macOS 14](https://img.shields.io/badge/macOS-14+-111111?logo=apple&logoColor=white)
+![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-2ea44f)
+![Version](https://img.shields.io/badge/Forsetti-0.1.0-blue)
+
+Forsetti is an Apple-native modular runtime framework for iOS and macOS applications. It gives a host app a controlled way to discover, validate, unlock, activate, and render modules while keeping dependency direction explicit.
+
+_Last updated: April 25, 2026_
+
+> **Reader promise:** this wiki is the comprehensive operating manual. It explains the architecture, runtime logic, module workflows, UI contribution model, entitlement gates, testing guardrails, and production handoff process.
+
+## Navigation Map
+
+| Need | Start Here | Outcome |
+| --- | --- | --- |
+| Understand the system | [Architecture Overview](Architecture-Overview) | Know the targets, dependency direction, and runtime roles. |
+| Pick a deployment shape | [Integration Patterns](Integration-Patterns) | Choose Pattern A, B, C, or D without mixing responsibilities. |
+| Build a module | [Module Model and Manifests](Module-Model-and-Manifests) | Create a module class, manifest, registry entry, and lifecycle implementation. |
+| Wire app UI | [Host UI and Surfaces](Host-UI-and-Surfaces) | Connect toolbar items, view injections, overlays, and active UI modules. |
+| Gate paid features | [Entitlements and Capabilities](Entitlements-and-Capabilities) | Enforce unlock state and capability policy before activation. |
+| Ship safely | [Testing and Guardrails](Testing-and-Guardrails) | Run the checks that protect package boundaries and runtime behavior. |
+
+## System at a Glance
+
+```mermaid
+flowchart LR
+    App["Host App<br/>SwiftUI or AppKit shell"] --> HostTemplate["ForsettiHostTemplate<br/>Controller and views"]
+    App --> Runtime["ForsettiRuntime"]
+    Runtime --> Registry["ModuleRegistry<br/>entry-point factories"]
+    Runtime --> Loader["ManifestLoader<br/>bundled JSON manifests"]
+    Runtime --> Manager["ModuleManager<br/>activation orchestration"]
+    Runtime --> Entitlements["EntitlementProvider<br/>StoreKit or static"]
+    Runtime --> Services["ServiceContainer<br/>host-owned adapters"]
+    Manager --> Surface["UISurfaceManager<br/>composite UI state"]
+    Manager --> Modules["App, UI, and service modules"]
+    Modules --> Context["ForsettiContext<br/>services, events, logging, routing"]
+    Context --> EventBus["EventBus"]
+    Context --> Logger["Logger"]
 ```
 
-What this does:
+Forsetti sits between the host application and app-owned modules. The host owns platform services, policy, and presentation. Modules own feature behavior and declare their integration contract through manifests.
 
-- Registers module factories.
-- Uses default entitlement provider strategy by platform.
-- Builds runtime and host controller.
-- Renders host UI that can discover/activate modules.
+## What Makes Forsetti Different
 
-### Debug / Test Entitlements
+| Principle | What It Means in Practice |
+| --- | --- |
+| Contract first | Every module has a manifest and a public entry point before it can activate. |
+| Boundary first | Lower-level targets do not import upper-level targets; app code does not patch framework internals. |
+| Runtime policy | Compatibility, capabilities, and entitlements are evaluated before lifecycle code runs. |
+| Structured UI | Modules contribute toolbar actions, view injections, and overlays through data contracts. |
+| Native first | Swift, SwiftPM, SwiftUI, StoreKit, Foundation, and Apple-native platform services are the intended path. |
 
-For development and testing, use `makeDebug` to bypass StoreKit:
+## Runtime Storyboard
 
-```swift
-// Unlock everything (all modules treated as purchased):
-let debugProvider = ForsettiEntitlementProviderFactory.makeDebug()
+```mermaid
+sequenceDiagram
+    participant Host as Host App
+    participant Runtime as ForsettiRuntime
+    participant Loader as ManifestLoader
+    participant Manager as ModuleManager
+    participant Ent as Entitlements
+    participant Module as Module
+    participant UI as UISurfaceManager
 
-// Unlock specific modules/products only:
-let selectiveProvider = ForsettiEntitlementProviderFactory.makeDebug(
-    unlockedProductIDs: ["com.yourapp.iap.premium"]
-)
+    Host->>Runtime: boot(bundle, manifestsSubdirectory)
+    Runtime->>Loader: load manifests
+    Loader-->>Runtime: manifest map
+    Runtime->>Ent: refreshEntitlements()
+    Runtime->>Manager: restore persisted activation
+    Host->>Manager: activateModule(moduleID)
+    Manager->>Manager: compatibility report
+    Manager->>Ent: isUnlocked(moduleID, productID)
+    Ent-->>Manager: unlocked or locked
+    Manager->>Module: start(context)
+    Manager->>UI: apply UI contributions
+    Manager-->>Host: refreshed state
 ```
 
-Pass the debug provider to `ForsettiHostTemplateBootstrap.makeController(entitlementProvider:)`.
-Use `StaticEntitlementProvider.setUnlockedProducts(_:)` to change unlock state at runtime during tests.
-
-## 11) Module Authoring Workflow
-
-In consumer apps, create your own module target and follow this sequence.
-
-1. Define module class conforming to `ForsettiAppModule` (single-module apps), `ForsettiUIModule` (multi-module UI), or `ForsettiModule` (service/feature).
-2. Implement `descriptor` and `manifest` with aligned `moduleID` and `entryPoint`.
-3. Implement lifecycle (`start`/`stop`) as idempotent, bounded operations.
-4. Register module factory in your bootstrap.
-5. Include manifest JSON in bundle resources.
-6. Run architecture/lint/test guardrails before merge.
-
-Guidance:
-
-- Prefer protocol-based service lookup through `ForsettiContext.services`.
-- Keep module responsibilities narrow.
-- Avoid direct knowledge of host internals.
-- For multi-module single applications, keep the application UI in a dedicated UI module. That UI module may use SwiftUI and other appropriate Apple-native frameworks.
-
-## 12) Manifest Contract
-
-A manifest is the runtime contract for discoverability and eligibility.
-
-Required fields:
-
-- `schemaVersion`
-- `moduleID`
-- `displayName`
-- `moduleVersion`
-- `moduleType`
-- `supportedPlatforms`
-- `minForsettiVersion`
-- `capabilitiesRequested`
-- `entryPoint`
-
-Optional fields:
-
-- `maxForsettiVersion`
-- `iapProductID`
-
-If key metadata is wrong (missing entry point, invalid platform, denied capability), activation fails by design.
-
-## 13) Entitlements and Paid Modules
-
-Forsetti entitlement model:
-
-- If `iapProductID` is `nil`, module is considered unlocked.
-- If `iapProductID` is set, entitlement provider determines lock/unlock.
-- Entitlement changes trigger active-module reconciliation.
-
-Default provider behavior:
-
-- iOS: StoreKit 2 backed entitlement provider.
-- macOS: static allowlist provider (stub-friendly default).
-
-Why this matters:
-
-- Monetization state is not a UI-only concern; it is an activation policy concern.
-- Enforcement at runtime layer prevents “UI says locked but runtime still active” class of bugs.
-
-## 14) Capability Governance
-
-Capabilities are explicit permission requests from modules.
-Examples include storage, telemetry, routing overlay, toolbar items, and view injection.
-
-Use capability policy to enforce least privilege:
-
-- `AllowAllCapabilityPolicy` for permissive scenarios.
-- `FixedCapabilityPolicy` for allowlisted scenarios.
-
-Why enforce:
-
-- Prevent modules from silently expanding scope.
-- Make capability expansion a reviewable architecture decision.
-
-## 15) OOP and Modularity Rules
-
-Forsetti intentionally favors classic OOP discipline with modern Swift patterns.
-
-Required approach:
-
-- Protocol-first boundaries.
-- Constructor dependency injection.
-- Narrow public APIs.
-- Strong encapsulation with `private/internal` defaults.
-- `final` classes where inheritance is not a deliberate extension point.
-
-Why:
-
-- Reduces accidental override behavior.
-- Makes coupling explicit.
-- Improves deterministic behavior under modular composition.
-
-## 16) Architecture Guardrails (Lint, Tests, CI)
-
-This repository includes hard guardrails:
-
-- Architecture test target for layering and class finality checks.
-- Strict `SwiftLint` policy with custom layer import rules.
-- CI workflow that blocks regressions on push/PR.
-
-Run locally:
-
-```bash
-./Scripts/verify-forsetti-guardrails.sh
-```
-
-This executes:
-
-- `swift test --parallel --enable-code-coverage`
-- `swiftlint lint --strict --config .swiftlint.yml`
-
-## 17) Recommended Consumer-Repo Guardrails
-
-If your app consumes Forsetti, replicate guardrails in your own repository:
-
-- Add architecture policy tests for your app targets.
-- Add strict lint import/dependency rules.
-- Add one local verification script that runs all checks.
-- Block merges on CI unless guardrails pass.
-
-Suggested files in consumer repo:
-
-- `Tests/ArchitectureTests/ForsettiArchitecturePolicyTests.swift`
-- `.swiftlint.yml`
-- `Scripts/verify-forsetti-guardrails.sh`
-- `.github/workflows/forsetti-guardrails.yml`
-
-## 18) Troubleshooting
-
-`moduleNotDiscovered`:
-
-- Manifest missing from bundle resources.
-- Wrong manifests subdirectory at runtime boot.
-- Manifest validation failure.
-
-`entryPointNotRegistered`:
-
-- Manifest entry point has no matching registry factory.
-
-`moduleLocked`:
-
-- Entitlement provider does not currently unlock module/product.
-
-`incompatible`:
-
-- Platform mismatch.
-- Forsetti version range mismatch.
-- Denied capability.
-- Schema mismatch.
-
-`notUIModule`:
-
-- Manifest says `moduleType = ui` or `moduleType = app` but factory returns a type that does not conform to `ForsettiUIModule` or `ForsettiAppModule`.
-
-## 19) FAQ
-
-### Why so many restrictions?
-
-Because unmanaged extensibility creates long-term coupling debt.
-Forsetti optimizes for controlled modular growth, not unconstrained short-term flexibility.
-
-### Can we bypass the import rules in a pinch?
-
-You can technically do almost anything in code.
-Architecturally, bypassing these rules is equivalent to taking dependency debt that will compound.
-The framework is designed to make the correct path the easiest path.
-
-### Is Metal allowed in Forsetti-based applications?
-
-Metal is an allowed Apple-native technology in Forsetti-based applications when it is used in the correct app-owned module or architectural layer.
-For example, a rendering-oriented module may use Metal where that module's responsibility justifies it.
-Metal is not prohibited by Forsetti; it is governed by modular boundaries and correct placement.
-
-### Why not let modules directly control host UI?
-
-Because host composition must remain stable and reviewable.
-Forsetti supports UI contributions through structured contracts instead of arbitrary host mutation.
-
-### Why treat monetization as runtime policy?
-
-Because lock/unlock state affects activation validity, not just visuals.
-Runtime-level entitlement enforcement prevents policy drift and edge-case inconsistencies.
-
-### What about performance at scale or offline?
-
-See wiki.md section 18 for detailed guidance on cold-start overhead, 50+ module counts, and offline entitlement behavior.
-In short: keep module `start()` fast, keep manifest files small, and rely on StoreKit's local receipt cache for offline entitlement resilience.
-
-## 20) Additional Documentation
-
-- `guide.md`
-  - concise integration rules and policies.
-- `wiki.md`
-  - extended integration playbook with more implementation examples.
-- `forsetti-instructions.json`
-  - architecture source material and phase context.
-- `AI_IMPLEMENTATION_GUIDE.md`
-  - canonical interpretation guide for AI agents and implementers.
-- `MODULE_BOUNDARY_RULES.md`
-  - concise boundary rules that separate internal target guardrails from consumer module implementation.
-
-## 21) License
-
-Forsetti is proprietary software owned by James Daley.
-
-- **Evaluation:** You may access this repository to evaluate Forsetti for your team's needs. Evaluation does not grant production or distribution rights.
-- **Commercial use:** Requires a separate written license. Contact James Daley for terms and pricing.
-- **Personal/non-commercial projects:** Contact James Daley to discuss availability of a personal-use license.
-
-Full terms: `license.md`
-
-## 22) Xcode Template (Optional)
-
-This repo includes an Xcode project template for faster setup.
-
-### Option A: Script Install (recommended)
-
-```bash
-./Scripts/install-forsetti-xcode-template.sh
-```
-
-### Option B: Manual Install
-
-1. Copy the folder `XcodeTemplates/Project Templates/Forsetti/` to:
-   `~/Library/Developer/Xcode/Templates/Project Templates/Forsetti/`
-2. Restart Xcode.
-
-After installation, create a new project:
-File > New > Project > Multiplatform > Forsetti App.
-
-The template includes educational comments in `ForsettiBootstrap.swift` explaining each setup step.
-
-To uninstall: `Scripts/uninstall-forsetti-xcode-template.sh`
-
----
-
-Forsetti is opinionated on purpose.
-The rules are not there to reduce flexibility; they are there to preserve long-term flexibility by preventing architecture erosion.
+## Package Products
+
+| Product | Depends On | Primary Responsibility |
+| --- | --- | --- |
+| `ForsettiCore` | none | Runtime contracts, manifest model, compatibility checks, activation, events, logging, UI contribution state. |
+| `ForsettiPlatform` | `ForsettiCore` | StoreKit-backed entitlements and default platform service adapters. |
+| `ForsettiHostTemplate` | `ForsettiCore`, `ForsettiPlatform` | Reusable SwiftUI host controller, shell views, overlay router, and view injection registry. |
+| `ForsettiModulesExample` | `ForsettiCore` | Example service/UI modules and bundled manifests for tests and reference. |
+
+## Current Documentation Set
+
+| Page | Why It Exists |
+| --- | --- |
+| [Architecture Overview](Architecture-Overview) | Target graph, boundary model, and runtime component responsibilities. |
+| [Runtime Lifecycle](Runtime-Lifecycle) | Boot, discovery, activation, restore, entitlement reconciliation, and shutdown. |
+| [Module Model and Manifests](Module-Model-and-Manifests) | Protocols, manifest schema, module types, validation rules, and authoring workflow. |
+| [Integration Patterns](Integration-Patterns) | Production and testing deployment shapes with diagrams. |
+| [Host UI and Surfaces](Host-UI-and-Surfaces) | Toolbar, view injection, overlay schema, and surface composition. |
+| [Entitlements and Capabilities](Entitlements-and-Capabilities) | StoreKit/static entitlement behavior and capability policy gates. |
+| [Services, Events, and Diagnostics](Services-Events-and-Diagnostics) | Dependency injection, event bus, module messaging, and logging. |
+| [Xcode Templates](Xcode-Templates) | Production starter template, module templates, install scripts, and development mode. |
+| [Testing and Guardrails](Testing-and-Guardrails) | Test suites, CI checks, architecture enforcement, and pre-merge expectations. |
+| [Operational Workflows](Operational-Workflows) | Manual wiki maintenance, releases, version updates, and consumer integration workflows. |
+| [Security, Privacy, and Reliability](Security-Privacy-and-Reliability) | Secure integration practices and performance expectations. |
+| [Troubleshooting](Troubleshooting) | Common failure modes, root causes, and fixes. |
+| [API Reference](API-Reference) | Public types, responsibilities, and usage notes. |
+| [Glossary and Checklists](Glossary-and-Checklists) | Shared vocabulary and implementation checklists. |
+
+## Non-Negotiable Integration Rule
+
+Use Forsetti through public package products and public APIs. Build app-owned modules outside the framework. Do not copy framework source into an app target, patch internals for app-specific behavior, or create backdoor dependencies from app code into framework implementation details.
