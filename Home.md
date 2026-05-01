@@ -8,7 +8,7 @@
 
 Forsetti is an Apple-native modular runtime framework for iOS and macOS applications. It gives a host app a controlled way to discover, validate, unlock, activate, and render modules while keeping dependency direction explicit.
 
-_Last updated: April 25, 2026_
+_Last updated: May 1, 2026_
 
 > **Reader promise:** this wiki is the comprehensive operating manual. It explains the architecture, runtime logic, module workflows, UI contribution model, entitlement gates, testing guardrails, and production handoff process.
 
@@ -52,6 +52,8 @@ Forsetti sits between the host application and app-owned modules. The host owns 
 | Runtime policy | Compatibility, capabilities, and entitlements are evaluated before lifecycle code runs. |
 | Structured UI | Modules contribute toolbar actions, view injections, and overlays through data contracts. |
 | Native first | Swift, SwiftPM, SwiftUI, StoreKit, Foundation, and Apple-native platform services are the intended path. |
+| Single active UI | Service modules can run concurrently, while the default UI/app model keeps exactly one active UI module. |
+| Scoped services | Modules resolve host services through capability-scoped contexts. |
 
 ## Runtime Storyboard
 
@@ -74,7 +76,8 @@ sequenceDiagram
     Manager->>Manager: compatibility report
     Manager->>Ent: isUnlocked(moduleID, productID)
     Ent-->>Manager: unlocked or locked
-    Manager->>Module: start(context)
+    Manager->>Manager: validate module identity and capabilities
+    Manager->>Module: start(scoped context)
     Manager->>UI: apply UI contributions
     Manager-->>Host: refreshed state
 ```
@@ -86,7 +89,8 @@ sequenceDiagram
 | `ForsettiCore` | none | Runtime contracts, manifest model, compatibility checks, activation, events, logging, UI contribution state. |
 | `ForsettiPlatform` | `ForsettiCore` | StoreKit-backed entitlements and default platform service adapters. |
 | `ForsettiHostTemplate` | `ForsettiCore`, `ForsettiPlatform` | Reusable SwiftUI host controller, shell views, overlay router, and view injection registry. |
-| `ForsettiModulesExample` | `ForsettiCore` | Example service/UI modules and bundled manifests for tests and reference. |
+
+`ForsettiModulesExample` remains an internal target for examples and tests, but it is not exposed as a public package product.
 
 ## Current Documentation Set
 

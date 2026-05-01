@@ -1,6 +1,7 @@
 # Entitlements and Capabilities
 
 Forsetti evaluates two policy gates before module activation: capability permission and entitlement unlock state.
+Capability checks also apply after activation eligibility: module contexts expose services only when the active module has the matching granted capability, and UI contributions require matching UI capabilities before they are applied.
 
 ## Activation Gate Stack
 
@@ -16,7 +17,9 @@ flowchart TD
     Report -- yes --> Entitlement["EntitlementProvider.isUnlocked"]
     Entitlement --> Unlocked{"Unlocked?"}
     Unlocked -- no --> Locked["moduleLocked"]
-    Unlocked -- yes --> Start["start(context)"]
+    Unlocked -- yes --> Scoped["Build module-scoped context"]
+    Scoped --> Contributions["Validate UI contribution capabilities"]
+    Contributions --> Start["start(context)"]
 ```
 
 ## Capability Policy
@@ -28,6 +31,24 @@ flowchart TD
 | Custom policy | Implement `CapabilityPolicy.evaluate(moduleID:capability:)` for product-specific governance. |
 
 The current compatibility checker always denies `ui_theme_mask` because framework shell theming is reserved.
+
+## Runtime Capability Enforcement
+
+| Runtime Surface | Required Capability |
+| --- | --- |
+| `NetworkingService` | `networking` |
+| `StorageService` | `storage` |
+| `SecureStorageService` | `secure_storage` |
+| `FileExportService` | `file_export` |
+| `TelemetryService` | `telemetry` |
+| Toolbar item contributions | `toolbar_items` |
+| View injection contributions | `view_injection` |
+| Overlay schema contributions | `routing_overlay` |
+| Theme mask contributions | `ui_theme_mask` and framework policy approval |
+
+Unknown service types are denied by default by the capability-scoped service provider. Denied service resolution is logged as a warning and returns `nil`.
+
+Module identity is supplied by the scoped context. Scoped modules can publish events and send module messages only as their own module ID.
 
 ## Entitlement Providers
 
@@ -83,3 +104,4 @@ sequenceDiagram
 - Debug entitlement bypass cannot leak into production configuration.
 - Capability denials are covered by tests when custom policies are used.
 - Entitlement changes deactivate modules that are no longer unlocked.
+- Service resolution and UI contributions are covered by positive and negative capability tests.

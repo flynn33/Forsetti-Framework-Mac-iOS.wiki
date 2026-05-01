@@ -1,6 +1,6 @@
 # Services, Events, and Diagnostics
 
-`ForsettiContext` is the safe runtime bridge given to modules during `start(context:)` and `stop(context:)`. It exposes service resolution, eventing, module messaging, logging, and routing without exposing host internals.
+`ForsettiContext` is the safe runtime bridge given to modules during `start(context:)` and `stop(context:)`. It exposes service resolution, eventing, module messaging, logging, and routing without exposing host internals. Runtime-created module contexts are scoped to the active module ID and granted capabilities.
 
 ## Context Map
 
@@ -28,7 +28,7 @@ services.register(StorageService.self, service: UserDefaultsStorageService())
 | --- | --- |
 | `NetworkingService` | `URLSessionNetworkingService` |
 | `StorageService` | `UserDefaultsStorageService` |
-| `SecureStorageService` | `InMemorySecureStorageService` |
+| `SecureStorageService` | `KeychainSecureStorageService` |
 | `FileExportService` | `LocalFileExportService` |
 | `TelemetryService` | `NoopTelemetryService` |
 
@@ -49,6 +49,7 @@ sequenceDiagram
 ```
 
 `InMemoryEventBus` dispatches events to handlers registered for the exact event type.
+Scoped contexts always publish with the bound module ID, even if module code attempts to pass a different source ID.
 
 ## Module-to-Module Messaging
 
@@ -91,5 +92,17 @@ flowchart LR
 
 - Modules resolve protocols, not concrete host implementations.
 - Host apps decide which services are registered.
-- Sensitive storage should use a production secure storage implementation; the built-in in-memory secure storage adapter is not persistent.
+- Modules can resolve only services covered by their granted capabilities.
+- Sensitive storage should use `KeychainSecureStorageService` in production; in-memory secure storage is an explicit test/debug adapter.
 - Telemetry should remain host-governed so privacy and analytics policy stay centralized.
+Service resolution is capability-scoped for module contexts:
+
+| Service Protocol | Required Capability |
+| --- | --- |
+| `NetworkingService` | `networking` |
+| `StorageService` | `storage` |
+| `SecureStorageService` | `secure_storage` |
+| `FileExportService` | `file_export` |
+| `TelemetryService` | `telemetry` |
+
+Unknown service protocols are denied by default.

@@ -14,7 +14,7 @@ flowchart TD
     F --> G["Refresh entitlements"]
     G --> H["Start entitlement observation"]
     H --> I{"restoreActivationState?"}
-    I -- yes --> J["Restore persisted services and UI modules"]
+    I -- yes --> J["Reconcile persisted desired activation"]
     I -- no --> K["Return discovered manifests"]
     J --> K
 ```
@@ -34,10 +34,13 @@ flowchart TD
     F -- yes --> G{"moduleType"}
     G -- service --> H["Resolve module factory"]
     G -- ui/app --> I["Resolve module factory and require ForsettiUIModule"]
-    H --> J["start(context)"]
+    H --> V["Validate descriptor and manifest identity"]
+    I --> V
+    V --> J["start(scoped context)"]
     I --> K{"Conforms to UI protocol?"}
     K -- no --> Q["notUIModule"]
-    K -- yes --> J
+    K -- yes --> U["Validate UI contribution capabilities"]
+    U --> J
     J --> L{"start throws?"}
     L -- yes --> R["Report module error and rollback loaded module"]
     L -- no --> M["Record active state"]
@@ -54,8 +57,10 @@ flowchart TD
 | Discovered | Manifest was loaded and indexed by `moduleID`. | `manifestsByID` |
 | Loaded | Module instance was created from the registry. | `loadedModules` |
 | Enabled service | Service module is active and started. | `enabledServiceModuleIDs` |
-| Enabled UI | UI/app module is active and started. | `enabledUIModuleIDs` |
-| Selected UI | Foreground UI module chosen for presentation. | `activeUIModuleID` / `selectedUIModuleID` |
+| Enabled UI | Compatibility state for the active UI/app module. The default model keeps this empty or one ID. | `enabledUIModuleIDs` |
+| Active UI | UI/app module currently active for presentation. Activating another UI/app module deactivates the previous one. | `activeUIModuleID` / `selectedUIModuleID` |
+
+Persisted activation state is desired state. Restore activates persisted IDs through the same compatibility, entitlement, identity, capability, lifecycle, and UI contribution path used for explicit activation. Failed restores do not leave false active state behind.
 
 ## Entitlement Reconciliation
 
@@ -103,5 +108,7 @@ Shutdown is suitable for app lifecycle teardown. If a product decision should di
 | Duplicate `moduleID` | Discovery throws `duplicateModuleID`. |
 | Denied capability | Activation throws `incompatible(report:)`. |
 | Locked module | Activation throws `moduleLocked`. |
-| Factory returns a non-UI module for `ui` or `app` manifest | Activation throws `notUIModule`. |
+| Factory returns mismatched descriptor or manifest identity | Activation throws `moduleIdentityMismatch`. |
+| Factory returns a non-UI module for `ui` or `app` manifest after identity validation | Activation throws `notUIModule`. |
+| UI contribution lacks the required capability | Activation throws `missingCapability`. |
 | `start(context:)` throws | Module instance is removed from `loadedModules`, the error is logged, and activation fails. |

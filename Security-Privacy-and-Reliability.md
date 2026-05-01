@@ -25,7 +25,8 @@ Modules are not trusted with arbitrary host access. They receive the capabilitie
 | Capabilities | Request only the capabilities the module actually needs. |
 | Entitlements | Treat `iapProductID` as activation policy, not display state. |
 | Services | Resolve protocols from `ForsettiContext`; do not reach into host internals. |
-| Secure storage | Replace `InMemorySecureStorageService` with a production secure store when persistence is required. |
+| Secure storage | Use `KeychainSecureStorageService` through default platform services for production. Keep `InMemorySecureStorageService` for explicit tests/debug wiring only. |
+| File export | Treat suggested filenames as untrusted input; `LocalFileExportService` sanitizes names and writes inside its configured directory. |
 | Events | Avoid sensitive payloads in broad framework events. |
 | Logging | Do not log secrets, purchase tokens, or user-sensitive data. |
 
@@ -73,6 +74,7 @@ flowchart LR
 - Entitlement provider is production-appropriate for the target platform.
 - Debug unlock providers are not used in release builds.
 - Sensitive services are host-owned and backed by production storage.
+- File export paths cannot escape the configured export directory.
 - Module `start(context:)` and `stop(context:)` are idempotent.
 - Logs avoid user-sensitive payloads.
 - Runtime failure paths have tests.

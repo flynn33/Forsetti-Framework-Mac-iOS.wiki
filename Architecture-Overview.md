@@ -69,9 +69,9 @@ The rule is directional: higher layers may depend on lower layers, but lower lay
 | `ManifestLoader` | Core | Loads bundled JSON manifests from `ForsettiManifests` and validates required fields and duplicate IDs. |
 | `CompatibilityChecker` | Core | Validates schema version, platform, Forsetti version range, and requested capabilities. |
 | `ModuleRegistry` | Core | Maps manifest `entryPoint` strings to module factories. |
-| `ModuleManager` | Core | Activates, deactivates, restores, persists, and selects modules. |
-| `UISurfaceManager` | Core | Merges active UI module contributions into host-readable state. |
-| `ForsettiContext` | Core | Gives modules access to services, eventing, logging, and routing. |
+| `ModuleManager` | Core | Activates, deactivates, restores, persists, validates module identity, and manages the active UI module. |
+| `UISurfaceManager` | Core | Publishes active UI module contributions into host-readable state. |
+| `ForsettiContext` | Core | Gives modules scoped access to services, eventing, logging, and routing. |
 | `ForsettiHostController` | Host template | Converts runtime state into UI-ready module lists and user operations. |
 | `ForsettiEntitlementProviderFactory` | Platform | Creates StoreKit or debug/static entitlement providers. |
 
@@ -93,7 +93,9 @@ The control plane decides whether a module may run. The data plane is what an al
 | Constraint | Reason |
 | --- | --- |
 | Modules declare capabilities before activation. | Permission-like behavior must be reviewable. |
+| Service and UI contribution use is enforced at runtime. | Capabilities are runtime permissions, not advisory metadata. |
 | Paid modules use entitlement checks before `start(context:)`. | Lock state is runtime policy, not just UI decoration. |
 | UI modules expose structured contributions. | Host composition remains deterministic and inspectable. |
+| Exactly one UI/app module is active by default. | Application UI ownership stays clear while service modules can run concurrently. |
 | Service dependencies are resolved through protocols. | Modules stay portable and testable. |
 | Architecture tests enforce import direction. | Boundary drift is caught in CI instead of by convention. |

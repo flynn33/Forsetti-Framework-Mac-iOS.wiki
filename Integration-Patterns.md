@@ -7,8 +7,8 @@ Forsetti supports four deployment patterns. The key decision is whether users sh
 | Pattern | User Sees | Modules Active | Best For |
 | --- | --- | --- | --- |
 | A. Single-module app | App-owned module UI | One `app` module | Most production applications. |
-| B. Multi-module single app | One dedicated UI/app module plus background services | One selected UI/app module and many service modules | Apps with cleanly separated services. |
-| C. Developer testing | Forsetti shell and module switcher | Multiple modules for testing; selected UI can change | Development and QA. |
+| B. Multi-module single app | One dedicated UI/app module plus background services | One active UI/app module and many service modules | Apps with cleanly separated services. |
+| C. Developer testing | Forsetti shell and module switcher | Multiple modules for testing; active UI can change | Development and QA. |
 | D. Dashboard deployment | Dashboard or launcher shell | Multiple independent app modules over time | Portal-style products where users choose apps. |
 
 ## Pattern A: Single-Module App

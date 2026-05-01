@@ -6,10 +6,8 @@ Forsetti does not let modules mutate host UI directly. UI modules publish struct
 
 ```mermaid
 flowchart LR
-    ModuleA["UI module A"] --> ContributionsA["UIContributions"]
-    ModuleB["UI module B"] --> ContributionsB["UIContributions"]
-    ContributionsA --> Surface["UISurfaceManager"]
-    ContributionsB --> Surface
+    Active["Active UI/app module"] --> Contributions["UIContributions"]
+    Contributions --> Surface["UISurfaceManager"]
     Surface --> Toolbar["toolbarItems"]
     Surface --> Slots["viewInjectionsBySlot"]
     Surface --> Overlay["overlaySchema"]
@@ -20,7 +18,7 @@ flowchart LR
     Theme --> Host
 ```
 
-`ModuleManager` sanitizes UI contributions before applying them. `themeMask` is currently stripped because framework shell theming is reserved.
+`ModuleManager` sanitizes UI contributions before applying them. `themeMask` is currently stripped because framework shell theming is reserved. The default runtime model applies contributions from the active UI/app module only; switching UI modules deactivates the previous UI module and clears its contributions.
 
 ## Contribution Types
 
@@ -94,7 +92,7 @@ flowchart TD
 | Context | Recommended Host Behavior |
 | --- | --- |
 | Production Pattern A | Hide shell controls and render the app module's primary view directly. |
-| Production Pattern B | Render the selected UI/app module and keep service module controls out of end-user UI. |
+| Production Pattern B | Render the active UI/app module and keep service module controls out of end-user UI. |
 | Developer Pattern C | Show module lists, lock state, compatibility details, selected module, toolbar feedback, and errors. |
 | Dashboard Pattern D | Show intentional navigation among app modules and make the dashboard a product surface. |
 
@@ -105,3 +103,4 @@ flowchart TD
 - Keep slot names stable and documented in the host app.
 - Avoid embedding host-only assumptions inside reusable modules.
 - Prefer toolbar actions and overlay routes over direct host references.
+- Declare `toolbar_items`, `view_injection`, and `routing_overlay` capabilities before contributing those surfaces.

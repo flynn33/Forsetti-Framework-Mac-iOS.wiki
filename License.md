@@ -24,4 +24,4 @@ Personal or non-commercial use is not automatically granted by repository access
 | Copying Forsetti source into another product | Not permitted without written authorization. |
 | Redistributing Forsetti as part of another framework or SDK | Not permitted without written authorization. |
 
-For full legal terms, see `license.md` in the main repository.
+For full legal terms, see `LICENSE.md` in the main repository.

@@ -7,7 +7,7 @@ This page summarizes the public runtime surface. It is not a replacement for sou
 | Type | Purpose |
 | --- | --- |
 | `ForsettiRuntime` | Top-level runtime facade for boot, shutdown, routing, event bus, UI surface manager, and module manager access. |
-| `ModuleManager` | Discovers, activates, deactivates, restores, persists, and selects modules. |
+| `ModuleManager` | Discovers, activates, deactivates, restores, persists, and manages the active UI module. |
 | `ManifestLoader` | Loads and validates bundled manifest JSON files. |
 | `CompatibilityChecker` | Produces compatibility reports from manifest, platform, version, and capability policy. |
 | `ModuleRegistry` | Registers `entryPoint` factories and creates module instances. |
@@ -31,6 +31,7 @@ This page summarizes the public runtime surface. It is not a replacement for sou
 | `CapabilityPolicy` | Evaluates requested capabilities. |
 | `AllowAllCapabilityPolicy` | Allows capabilities except runtime-reserved denials. |
 | `FixedCapabilityPolicy` | Allows only configured capabilities. |
+| `CapabilityScopedServiceProvider` | Wraps host services so modules can resolve only services covered by granted capabilities. |
 | `ForsettiEntitlementProvider` | Asynchronous unlock, refresh, restore, and change-stream contract. |
 | `AllowAllEntitlementProvider` | Unlocks all modules. |
 | `StaticEntitlementProvider` | Unlocks configured module or product IDs. |
@@ -63,12 +64,16 @@ This page summarizes the public runtime surface. It is not a replacement for sou
 | `ForsettiLogger` | Logging abstraction. |
 | `ConsoleForsettiLogger` | Debug console logger. |
 | `ModuleCommunicationGuard` | Policy gate for module-to-module messaging. |
+| `KeychainSecureStorageService` | Platform secure storage default backed by Keychain where available. |
+| `OSLogForsettiLogger` | Platform logger backed by OSLog where available. |
+| `LocalFileExportService` | Local export service that sanitizes suggested filenames and writes inside its configured directory. |
 
 ## Host Template Types
 
 | Type | Purpose |
 | --- | --- |
 | `ForsettiHostController` | Observable controller for boot, module lists, activation, selection, purchase restore, toolbar actions, and errors. |
+| `ForsettiLaunchActivationStrategy` | Explicit launch policy: restore only, activate all eligible for development, or activate specific module IDs. |
 | `ForsettiHostRootView` | Reusable SwiftUI host shell. |
 | `ForsettiHostTemplateBootstrap` | Factory helpers for host controller/runtime wiring. |
 | `ForsettiHostOverlayRouter` | Overlay route and pointer resolver for host template surfaces. |

@@ -38,14 +38,15 @@ Scripts/uninstall-forsetti-xcode-template.sh
 flowchart LR
     ContentView["ContentView"] --> Mode{"DeploymentMode.current"}
     Mode -- development --> HostRoot["ForsettiHostRootView<br/>developer controls"]
-    Mode -- production --> AppView["AppModuleView<br/>product UI"]
+    Mode -- production --> Gate["Production root<br/>boot and activate"]
+    Gate --> AppView["AppModuleView<br/>product UI after activation"]
     ContentView --> Bootstrap["ForsettiBootstrap"]
     Bootstrap --> Registry["ModuleRegistry.registerAll"]
     Bootstrap --> Controller["ForsettiHostController"]
     Controller --> Runtime["ForsettiRuntime"]
 ```
 
-The generated app starts in development mode so the module controls are visible immediately. Switch to production mode before shipping end-user builds.
+The generated app starts in development mode so the module controls are visible immediately. Switch to production mode before shipping end-user builds. Production mode does not render the app module view until runtime boot and explicit app module activation have succeeded.
 
 ## Generated App Files
 
@@ -58,6 +59,8 @@ The generated app starts in development mode so the module controls are visible 
 | `ForsettiBootstrap.swift` | Runtime/controller wiring. |
 | `ModuleRegistry.swift` | Registers app-owned module factories. |
 | `ContentView.swift` | Chooses developer shell or production app UI. |
+
+The starter app module manifest includes `view_injection` because the generated app module contributes its primary view through `UIContributions`.
 
 ## Template Authoring Flow
 
@@ -79,5 +82,6 @@ flowchart TD
 | Template appears but app does not compile | Add `ForsettiCore`, `ForsettiPlatform`, and `ForsettiHostTemplate` products to the target. |
 | Manifest is not discovered | Confirm it is bundled under `Resources/ForsettiManifests`. |
 | Module does not activate | Confirm `entryPoint` matches the registry key. |
+| Module activates in development but not production | Confirm production boot uses the configured app module ID and that activation succeeds before rendering. |
 | Injected view is blank | Register the `viewID` in `ForsettiViewInjectionRegistry`. |
-| Production UI still shows controls | Set deployment mode to production and render app-owned UI. |
+| Production UI still shows controls | Set deployment mode to production and use the generated production root path. |

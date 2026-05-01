@@ -17,7 +17,7 @@ flowchart TD
     Factory -- yes --> Lifecycle{"start(context) succeeds?"}
     Lifecycle -- no --> StartFix["Inspect module error logs"]
     Lifecycle -- yes --> UI{"UI visible?"}
-    UI -- no --> UIFix["Check selected UI module, viewID, slot, and registry"]
+    UI -- no --> UIFix["Check active UI module, viewID, slot, and registry"]
     UI -- yes --> Done["Runtime path healthy"]
 ```
 
@@ -30,8 +30,10 @@ flowchart TD
 | `duplicateModuleID` | Two manifests share the same `moduleID`. | Make module IDs globally unique. |
 | `incompatible(report:)` | Platform/version/capability check failed. | Inspect compatibility issues and fix the manifest or policy. |
 | `moduleLocked` | Entitlement provider returned locked. | Verify `iapProductID`, StoreKit state, or static unlock IDs. |
+| `moduleIdentityMismatch` | Factory returned a module whose descriptor or manifest does not match the discovered manifest. | Align descriptor, bundled manifest, and registry entry point. |
+| `missingCapability` | Module contributed UI or resolved a service without the required capability. | Add the required capability to the manifest or remove the contribution/service use. |
 | `notUIModule` | Manifest says `ui` or `app`, but factory returned a plain `ForsettiModule`. | Return a `ForsettiUIModule` or `ForsettiAppModule`. |
-| Active UI module not visible | `activeUIModuleID` not selected or injected view not registered. | Call `setSelectedUIModule` and register `viewID`. |
+| Active UI module not visible | Activation did not succeed or injected view is not registered. | Check `activeUIModuleID`, activation errors, and `viewID` registration. |
 | Toolbar route fails | Pointer/route ID missing or destination/slot unsupported. | Check active `OverlaySchema` and host catalogs. |
 | Module messages not received | Target payload does not match subscriber module ID. | Use `sendModuleMessage` and subscribe with the target ID. |
 
@@ -66,6 +68,7 @@ Required manifest root keys:
 | `ForsettiHostController.errorMessage` | User-visible controller failures. |
 | `ForsettiHostOverlayRouter.lastOutcome` | Pointer and route resolution failures. |
 | Compatibility report | Exact reason activation cannot proceed. |
+| Platform logger | Production-capable runtime diagnostics where OSLog is available. |
 
 ## Recovery Pattern
 
