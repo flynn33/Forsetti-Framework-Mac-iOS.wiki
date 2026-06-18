@@ -65,11 +65,12 @@ The rule is directional: higher layers may depend on lower layers, but lower lay
 
 | Component | Layer | Role |
 | --- | --- | --- |
-| `ForsettiRuntime` | Core | Composes services, policy, entitlement provider, registry, loader, module manager, event bus, logger, router, and UI surface manager. |
-| `ManifestLoader` | Core | Loads bundled JSON manifests from `ForsettiManifests` and validates required fields and duplicate IDs. |
-| `CompatibilityChecker` | Core | Validates schema version, platform, Forsetti version range, and requested capabilities. |
+| `ForsettiRuntime` | Core | Composes services, policy, entitlement provider, registry, loader, module manager, event bus, logger, router, registration store, and UI surface manager. |
+| `ManifestLoader` | Core | Loads bundled JSON manifests from `ForsettiManifests` and validates required fields, schema/template pairing, runtime requirement shape, and duplicate IDs. |
+| `CompatibilityChecker` | Core | Validates schema version, manifest template version, platform, Forsetti version range, and requested capabilities. |
 | `ModuleRegistry` | Core | Maps manifest `entryPoint` strings to module factories. |
-| `ModuleManager` | Core | Activates, deactivates, restores, persists, validates module identity, and manages the active UI module. |
+| `ModuleRegistrationStore` | Core | Persists manifest identity records and hashes for drift detection. |
+| `ModuleManager` | Core | Registers discovered manifests, activates, deactivates, restores, persists, validates module identity and runtime requirements, and manages the active UI module. |
 | `UISurfaceManager` | Core | Publishes active UI module contributions into host-readable state. |
 | `ForsettiContext` | Core | Gives modules scoped access to services, eventing, logging, and routing. |
 | `ForsettiHostController` | Host template | Converts runtime state into UI-ready module lists and user operations. |
@@ -79,7 +80,7 @@ The rule is directional: higher layers may depend on lower layers, but lower lay
 
 ```mermaid
 flowchart TD
-    Control["Control plane<br/>manifests, compatibility, capability policy, entitlements"] --> Activate["Activation decision"]
+    Control["Control plane<br/>manifests, registration, compatibility, capability policy, entitlements"] --> Activate["Activation decision"]
     Data["Data plane<br/>services, events, logging, routing"] --> Running["Running module"]
     Activate --> Running
     Running --> UI["UI surface contributions"]
@@ -93,6 +94,8 @@ The control plane decides whether a module may run. The data plane is what an al
 | Constraint | Reason |
 | --- | --- |
 | Modules declare capabilities before activation. | Permission-like behavior must be reviewable. |
+| Modules declare runtime requirements before activation. | Required services, UI IDs, data isolation, and provider roles must be inspectable. |
+| Discovered manifests are registered before activation. | Manifest drift is detected before lifecycle code runs. |
 | Service and UI contribution use is enforced at runtime. | Capabilities are runtime permissions, not advisory metadata. |
 | Paid modules use entitlement checks before `start(context:)`. | Lock state is runtime policy, not just UI decoration. |
 | UI modules expose structured contributions. | Host composition remains deterministic and inspectable. |

@@ -1,6 +1,6 @@
 # Runtime Lifecycle
 
-The runtime lifecycle has five phases: construct, boot, discover, activate, and reconcile. Shutdown reverses activation without erasing persisted activation state unless the caller explicitly changes state before shutdown.
+The Forsetti runtime lifecycle has five phases: construct, boot, discover, activate, and reconcile. Shutdown reverses activation without erasing persisted activation state unless the caller explicitly changes activation state before shutdown.
 
 ## Boot Pipeline
 
@@ -11,13 +11,41 @@ flowchart TD
     C --> D["Build ModuleManager"]
     D --> E["boot(bundle, subdirectory)"]
     E --> F["ManifestLoader.loadManifests"]
-    F --> G["Refresh entitlements"]
+    F --> R["Create or refresh ModuleRegistrationRecord entries"]
+    R --> G["Refresh entitlements"]
     G --> H["Start entitlement observation"]
     H --> I{"restoreActivationState?"}
     I -- yes --> J["Reconcile persisted desired activation"]
     I -- no --> K["Return discovered manifests"]
     J --> K
 ```
+
+`ForsettiRuntime` owns the event bus, UI surface manager, module manager, overlay router, entitlement provider, and runtime version. The module manager receives the configured manifest loader, registry, capability policy, activation store, registration store, entitlement provider, UI surface manager, and scoped context.
+
+## Discovery and Registration
+
+```mermaid
+sequenceDiagram
+    participant Runtime as ForsettiRuntime
+    participant Loader as ManifestLoader
+    participant Manager as ModuleManager
+    participant Store as ModuleRegistrationStore
+
+    Runtime->>Manager: discoverModules(bundle, subdirectory)
+    Manager->>Loader: loadManifests
+    Loader-->>Manager: manifestsByID
+    loop each discovered manifest
+        Manager->>Store: loadRecord(moduleID)
+        alt matching record exists
+            Store-->>Manager: no change
+        else missing or stale
+            Manager->>Store: saveRecord(ModuleRegistrationRecord)
+        end
+    end
+    Manager-->>Runtime: discovered manifests
+```
+
+Registration records capture a manifest hash and core identity fields. They are refreshed during discovery and validated again during activation so stale or missing registration data fails clearly.
 
 ## Activation Logic
 
@@ -28,7 +56,9 @@ flowchart TD
     B -- yes --> C["Evaluate compatibility"]
     C --> D{"Any error severity issue?"}
     D -- yes --> Y["incompatible(report)"]
-    D -- no --> E["Check entitlement provider"]
+    D -- no --> Reg{"Registration record matches?"}
+    Reg -- no --> RM["registrationMissing or registrationMismatch"]
+    Reg -- yes --> E["Check entitlement provider"]
     E --> F{"Unlocked?"}
     F -- no --> Z["moduleLocked"]
     F -- yes --> G{"moduleType"}
@@ -36,13 +66,13 @@ flowchart TD
     G -- ui/app --> I["Resolve module factory and require ForsettiUIModule"]
     H --> V["Validate descriptor and manifest identity"]
     I --> V
-    V --> J["start(scoped context)"]
-    I --> K{"Conforms to UI protocol?"}
-    K -- no --> Q["notUIModule"]
-    K -- yes --> U["Validate UI contribution capabilities"]
+    V --> RR["Validate runtime requirements"]
+    RR --> UI{"UI/app module?"}
+    UI -- yes --> U["Validate UI contribution capabilities and declarations"]
+    UI -- no --> J["start(scoped context)"]
     U --> J
     J --> L{"start throws?"}
-    L -- yes --> R["Report module error and rollback loaded module"]
+    L -- yes --> R["Report module error and roll back loaded module"]
     L -- no --> M["Record active state"]
     M --> N{"UI or app module?"}
     N -- yes --> O["Apply sanitized UI contributions"]
@@ -50,17 +80,40 @@ flowchart TD
     O --> P
 ```
 
+Activation uses a capability-scoped `ForsettiContext`. Service resolution inside the module is filtered by the manifest's granted capabilities, and module identity is bound to the activated module ID.
+
+## Runtime Requirement Path
+
+```mermaid
+flowchart LR
+    Manifest["ModuleManifest"] --> Role["defaultModuleRole"]
+    Manifest --> IO["runtimeRequirements.io"]
+    Manifest --> Data["runtimeRequirements.dataIsolation"]
+    Manifest --> UIReq["runtimeRequirements.ui"]
+    Role --> RoleValid["Role valid for moduleType and capability"]
+    IO --> IOValid["Capabilities and providers available"]
+    Data --> DataValid["Isolation mode and provider roles available"]
+    UIReq --> UIValid["Contributed UI IDs declared"]
+    RoleValid --> Pass["Activation can enter lifecycle"]
+    IOValid --> Pass
+    DataValid --> Pass
+    UIValid --> Pass
+```
+
+Runtime requirement validation happens after the registry returns a module and before `start(context:)`. A failing requirement prevents lifecycle code from running.
+
 ## Module State Model
 
 | State | Meaning | Stored In |
 | --- | --- | --- |
 | Discovered | Manifest was loaded and indexed by `moduleID`. | `manifestsByID` |
+| Registered | Manifest identity and hash were stored for later drift detection. | `ModuleRegistrationStore` |
 | Loaded | Module instance was created from the registry. | `loadedModules` |
 | Enabled service | Service module is active and started. | `enabledServiceModuleIDs` |
 | Enabled UI | Compatibility state for the active UI/app module. The default model keeps this empty or one ID. | `enabledUIModuleIDs` |
 | Active UI | UI/app module currently active for presentation. Activating another UI/app module deactivates the previous one. | `activeUIModuleID` / `selectedUIModuleID` |
 
-Persisted activation state is desired state. Restore activates persisted IDs through the same compatibility, entitlement, identity, capability, lifecycle, and UI contribution path used for explicit activation. Failed restores do not leave false active state behind.
+Persisted activation state is desired state. Restore activates persisted IDs through the same compatibility, registration, entitlement, identity, runtime requirement, lifecycle, and UI contribution path used for explicit activation. Failed restores do not leave false active state behind.
 
 ## Entitlement Reconciliation
 
@@ -86,6 +139,8 @@ sequenceDiagram
     end
 ```
 
+Entitlement reconciliation is conservative. It deactivates modules that are no longer unlocked and leaves still-unlocked modules active.
+
 ## Shutdown
 
 ```mermaid
@@ -106,9 +161,26 @@ Shutdown is suitable for app lifecycle teardown. If a product decision should di
 | Missing manifest directory | Boot throws `manifestsDirectoryNotFound`. |
 | Invalid manifest JSON | Discovery throws `validationFailed`. |
 | Duplicate `moduleID` | Discovery throws `duplicateModuleID`. |
+| Unsupported schema or manifest template | Discovery or compatibility fails with a schema/template issue. |
+| Missing registration record | Activation throws `registrationMissing`. |
+| Stale registration record | Activation throws `registrationMismatch`. |
 | Denied capability | Activation throws `incompatible(report:)`. |
 | Locked module | Activation throws `moduleLocked`. |
 | Factory returns mismatched descriptor or manifest identity | Activation throws `moduleIdentityMismatch`. |
 | Factory returns a non-UI module for `ui` or `app` manifest after identity validation | Activation throws `notUIModule`. |
-| UI contribution lacks the required capability | Activation throws `missingCapability`. |
+| Missing service or UI capability | Activation throws `missingCapability` or `unsatisfiedRuntimeRequirement`. |
+| Required provider unavailable | Activation throws `unsatisfiedRuntimeRequirement`. |
+| UI contribution lacks a manifest declaration | Activation throws `unsatisfiedRuntimeRequirement`. |
 | `start(context:)` throws | Module instance is removed from `loadedModules`, the error is logged, and activation fails. |
+
+## Lifecycle Checklist
+
+- Discover manifests before activation.
+- Confirm registration records are present and match the current manifest.
+- Evaluate compatibility reports before entitlement checks.
+- Keep entitlement providers platform-appropriate.
+- Register module factories for every manifest `entryPoint`.
+- Keep descriptor and manifest identity fields aligned.
+- Validate runtime requirements before lifecycle side effects.
+- Keep `start(context:)` fast, deterministic, and idempotent.
+- Keep `stop(context:)` safe to call during shutdown or entitlement reconciliation.

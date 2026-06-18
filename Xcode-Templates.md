@@ -62,6 +62,62 @@ The generated app starts in development mode so the module controls are visible 
 
 The starter app module manifest includes `view_injection` because the generated app module contributes its primary view through `UIContributions`.
 
+## Template Manifest Contract
+
+New templates should emit schema `1.1` manifests with manifest template `1.1`. The manifest should declare capabilities and runtime requirements together so activation failures are diagnosable from the manifest alone.
+
+```json
+{
+  "schemaVersion": "1.1",
+  "manifestTemplateVersion": "1.1",
+  "moduleID": "com.example.app.module",
+  "displayName": "Example App Module",
+  "moduleVersion": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "moduleType": "app",
+  "supportedPlatforms": ["iOS", "macOS"],
+  "minForsettiVersion": {
+    "major": 0,
+    "minor": 1,
+    "patch": 1
+  },
+  "maxForsettiVersion": null,
+  "capabilitiesRequested": ["view_injection", "toolbar_items"],
+  "iapProductID": null,
+  "entryPoint": "ExampleAppModule",
+  "defaultModuleRole": "ui",
+  "runtimeRequirements": {
+    "io": [],
+    "ui": {
+      "viewIDs": ["example.primary"],
+      "slotIDs": ["main"],
+      "toolbarItemIDs": ["example.refresh"],
+      "routeIDs": [],
+      "pointerIDs": []
+    },
+    "dataIsolation": {
+      "mode": "private_to_module",
+      "ownedStoreIDs": [],
+      "requiredDefaultRoles": []
+    }
+  }
+}
+```
+
+```mermaid
+flowchart TD
+    Template["Xcode template"] --> Swift["Swift module class"]
+    Template --> Manifest["Schema 1.1 manifest"]
+    Manifest --> Capabilities["capabilitiesRequested"]
+    Manifest --> Runtime["runtimeRequirements"]
+    Swift --> Registry["entryPoint registration"]
+    Runtime --> Activation["Runtime validation before start(context)"]
+    Registry --> Activation
+```
+
 ## Template Authoring Flow
 
 ```mermaid
@@ -82,6 +138,7 @@ flowchart TD
 | Template appears but app does not compile | Add `ForsettiCore`, `ForsettiPlatform`, and `ForsettiHostTemplate` products to the target. |
 | Manifest is not discovered | Confirm it is bundled under `Resources/ForsettiManifests`. |
 | Module does not activate | Confirm `entryPoint` matches the registry key. |
+| Activation fails with `unsatisfiedRuntimeRequirement` | Confirm capabilities, runtime requirements, default roles, and host providers are aligned. |
 | Module activates in development but not production | Confirm production boot uses the configured app module ID and that activation succeeds before rendering. |
 | Injected view is blank | Register the `viewID` in `ForsettiViewInjectionRegistry`. |
 | Production UI still shows controls | Set deployment mode to production and use the generated production root path. |

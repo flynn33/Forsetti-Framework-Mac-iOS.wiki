@@ -1,19 +1,22 @@
 # Testing and Guardrails
 
-Forsetti uses tests and scripts to keep runtime behavior and architecture boundaries stable.
+Forsetti uses tests, scripts, and pull request workflows to keep runtime behavior, versioning, and architecture boundaries stable.
 
 ## Verification Stack
 
 ```mermaid
 flowchart TD
-    Change["Code or documentation change"] --> Unit["swift test"]
+    Change["Code, documentation, or workflow change"] --> Unit["swift test"]
     Change --> Guardrails["Scripts/verify-forsetti-guardrails.sh"]
+    Change --> Version["Scripts/update-pr-version.py checks"]
+    Change --> Lint["SwiftLint when available"]
     Guardrails --> Package["Package dependency graph checks"]
     Guardrails --> Imports["Import boundary checks"]
     Guardrails --> Final["Final class checks"]
-    Change --> Lint["SwiftLint when available"]
-    Unit --> Result["Merge-ready signal"]
+    Guardrails --> Manifest["Template manifest declarations"]
+    Unit --> Result["Merge-readiness evidence"]
     Guardrails --> Result
+    Version --> Result
     Lint --> Result
 ```
 
@@ -21,10 +24,10 @@ flowchart TD
 
 | Target | Coverage |
 | --- | --- |
-| `ForsettiCoreTests` | SemVer, manifest loading, compatibility, activation lifecycle, entitlements, UI surface manager, module communication, and logging. |
-| `ForsettiPlatformTests` | StoreKit provider behavior and entitlement provider factory behavior. |
+| `ForsettiCoreTests` | SemVer, manifest loading, compatibility, registration records, runtime requirements, activation lifecycle, entitlements, UI surface manager, module communication, and logging. |
+| `ForsettiPlatformTests` | StoreKit provider behavior, secure storage, file export, platform logging, and entitlement provider factory behavior. |
 | `ForsettiHostTemplateTests` | Host controller boot, module lists, locked modules, restore purchases, service toggles, UI selection, and toolbar routing. |
-| `ForsettiArchitectureTests` | Package graph, import rules, internal layering, and final class expectations. |
+| `ForsettiArchitectureTests` | Package graph, import rules, internal layering, final class expectations, and template manifest requirements. |
 
 ## Core Commands
 
@@ -33,7 +36,18 @@ swift test
 Scripts/verify-forsetti-guardrails.sh
 ```
 
-Run both before pushing runtime or package-boundary changes.
+Run both before pushing runtime, package-boundary, manifest, or template changes.
+
+## Version Workflow Checks
+
+```bash
+python3 -m py_compile Scripts/update-pr-version.py
+python3 Scripts/update-pr-version.py \
+  --base-version 0.1.0 \
+  --title "feat: add runtime feature"
+```
+
+Use the script check when editing PR version automation, version files, release configuration, or documentation that describes release behavior.
 
 ## CI Workflows
 
@@ -41,9 +55,10 @@ Run both before pushing runtime or package-boundary changes.
 | --- | --- |
 | `guardrails.yml` | Runs package tests and repository guardrails. |
 | `lint-pr.yml` | Validates pull request titles against conventional commit-style formats. |
-| `release-please.yml` | Maintains release PRs, changelog, and version files. |
+| `pr-version.yml` | Updates SemVer files on same-repository pull requests unless the PR title is `chore:`. |
+| `release-please.yml` | Maintains release PRs, changelog, tags, and GitHub releases after changes reach `main`. |
 
-Wiki publishing is now manual through the GitHub Wiki repository so the wiki cannot be overwritten by generated source pages.
+Wiki publishing is manual through the GitHub Wiki repository so curated pages, diagrams, and operational guidance stay separate from repository source changes.
 
 ## Guardrail Logic
 
@@ -52,11 +67,46 @@ flowchart LR
     Files["Repository files"] --> Package["Package.swift graph"]
     Files --> Source["Sources imports"]
     Files --> Tests["Tests imports"]
+    Files --> Manifests["Example and template manifests"]
     Package --> Rules{"Expected layering?"}
     Source --> Rules
     Tests --> Rules
+    Manifests --> Rules
     Rules -- yes --> Pass["Pass"]
     Rules -- no --> Fail["Fail with exact violation"]
+```
+
+## Manifest Guardrails
+
+| Check | Expected Result |
+| --- | --- |
+| Example and template manifests declare `manifestTemplateVersion`. | New manifests make their template contract explicit. |
+| Template `1.1` manifests declare `runtimeRequirements`. | Service, UI, and data requirements are reviewable. |
+| UI/app modules declare contributed IDs. | Activation can validate toolbar, view, slot, route, pointer, and theme IDs. |
+| Service modules do not provide UI contributions. | Runtime boundaries stay clean. |
+
+## Pull Request Quality Flow
+
+```mermaid
+sequenceDiagram
+    participant Author as Author
+    participant PR as Pull Request
+    participant Version as PR Version Workflow
+    participant Checks as Tests and Guardrails
+    participant Main as main
+    participant Release as Release Please
+
+    Author->>PR: open PR with conventional title
+    PR->>Version: parse title/body
+    alt title is chore
+        Version-->>PR: no version change
+    else non-chore title
+        Version-->>PR: update version files
+    end
+    PR->>Checks: run guardrails, tests, title lint
+    Checks-->>PR: status
+    PR->>Main: merge when checks pass
+    Main->>Release: release workflow evaluates release state
 ```
 
 ## Pre-Merge Quality Bar
@@ -65,5 +115,7 @@ flowchart LR
 - New host controller behavior has host-template tests.
 - New platform behavior has platform tests or a documented platform limitation.
 - Architecture-affecting changes pass guardrail scripts.
-- Manifests and module examples remain aligned with current schema.
+- Manifest and template changes keep schema/template/runtime requirements aligned.
+- Version automation changes are smoke-tested locally.
 - Documentation updates accompany behavior changes.
+- Wiki pages are updated manually for architecture, API, workflow, or integration changes.

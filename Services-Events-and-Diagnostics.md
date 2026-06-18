@@ -24,13 +24,18 @@ services.register(NetworkingService.self, service: URLSessionNetworkingService()
 services.register(StorageService.self, service: UserDefaultsStorageService())
 ```
 
-| Service Protocol | Default Platform Adapter |
+| Service Protocol | Default Platform Adapter or Role |
 | --- | --- |
 | `NetworkingService` | `URLSessionNetworkingService` |
 | `StorageService` | `UserDefaultsStorageService` |
 | `SecureStorageService` | `KeychainSecureStorageService` |
 | `FileExportService` | `LocalFileExportService` |
 | `TelemetryService` | `NoopTelemetryService` |
+| `SharedDatabaseService` | Host adapter or service module with `defaultModuleRole: "shared_database"`. |
+| `AuthenticationService` | Host adapter or service module with `defaultModuleRole: "authentication"`. |
+| `DiagnosticsService` | Host adapter or service module with `defaultModuleRole: "diagnostics"`. |
+| `APIService` | Host adapter or service module with `defaultModuleRole: "api"`. |
+| `SecurityService` | Host adapter or service module with `defaultModuleRole: "security"`. |
 
 ## Event Bus
 
@@ -43,7 +48,7 @@ sequenceDiagram
 
     ModuleB->>Context: subscribeToFrameworkEvents(type)
     Context->>Bus: subscribe(eventType)
-    ModuleA->>Context: publishFrameworkEvent(type, payload)
+    ModuleA->>Context: publishEvent(type, payload)
     Context->>Bus: publish(event)
     Bus-->>ModuleB: handler(event)
 ```
@@ -104,5 +109,25 @@ Service resolution is capability-scoped for module contexts:
 | `SecureStorageService` | `secure_storage` |
 | `FileExportService` | `file_export` |
 | `TelemetryService` | `telemetry` |
+| `SharedDatabaseService` | `shared_database` |
+| `AuthenticationService` | `authentication` |
+| `DiagnosticsService` | `diagnostics` |
+| `APIService` | `api` |
+| `SecurityService` | `security` |
 
 Unknown service protocols are denied by default.
+
+## Provider Role Flow
+
+```mermaid
+flowchart TD
+    Provider["Service module manifest"] --> Role["defaultModuleRole"]
+    Role --> Discovery["Discovery records provider role"]
+    Consumer["Consumer module manifest"] --> Requirement["runtimeRequirements.dataIsolation.requiredDefaultRoles"]
+    Requirement --> Activation["Activation checks provider availability"]
+    Discovery --> Activation
+    Activation -- available --> Start["Consumer starts"]
+    Activation -- missing --> Block["unsatisfiedRuntimeRequirement"]
+```
+
+Provider roles make shared services explicit without forcing consumers to know concrete module implementations.

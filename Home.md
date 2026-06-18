@@ -4,11 +4,11 @@
 ![iOS 17](https://img.shields.io/badge/iOS-17+-111111?logo=apple&logoColor=white)
 ![macOS 14](https://img.shields.io/badge/macOS-14+-111111?logo=apple&logoColor=white)
 ![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-2ea44f)
-![Version](https://img.shields.io/badge/Forsetti-0.1.0-blue)
+![Version](https://img.shields.io/badge/Forsetti-0.1.1-blue)
 
 Forsetti is an Apple-native modular runtime framework for iOS and macOS applications. It gives a host app a controlled way to discover, validate, unlock, activate, and render modules while keeping dependency direction explicit.
 
-_Last updated: May 1, 2026_
+_Last updated: June 18, 2026_
 
 > **Reader promise:** this wiki is the comprehensive operating manual. It explains the architecture, runtime logic, module workflows, UI contribution model, entitlement gates, testing guardrails, and production handoff process.
 
@@ -21,6 +21,7 @@ _Last updated: May 1, 2026_
 | Build a module | [Module Model and Manifests](Module-Model-and-Manifests) | Create a module class, manifest, registry entry, and lifecycle implementation. |
 | Wire app UI | [Host UI and Surfaces](Host-UI-and-Surfaces) | Connect toolbar items, view injections, overlays, and active UI modules. |
 | Gate paid features | [Entitlements and Capabilities](Entitlements-and-Capabilities) | Enforce unlock state and capability policy before activation. |
+| Understand releases | [Versioning and Releases](Versioning-and-Releases) | Follow SemVer, PR-time version updates, and Release Please handoff. |
 | Ship safely | [Testing and Guardrails](Testing-and-Guardrails) | Run the checks that protect package boundaries and runtime behavior. |
 
 ## System at a Glance
@@ -31,10 +32,11 @@ flowchart LR
     App --> Runtime["ForsettiRuntime"]
     Runtime --> Registry["ModuleRegistry<br/>entry-point factories"]
     Runtime --> Loader["ManifestLoader<br/>bundled JSON manifests"]
-    Runtime --> Manager["ModuleManager<br/>activation orchestration"]
+    Runtime --> Manager["ModuleManager<br/>registration and activation"]
     Runtime --> Entitlements["EntitlementProvider<br/>StoreKit or static"]
     Runtime --> Services["ServiceContainer<br/>host-owned adapters"]
     Manager --> Surface["UISurfaceManager<br/>composite UI state"]
+    Manager --> Registration["RegistrationStore<br/>manifest identity records"]
     Manager --> Modules["App, UI, and service modules"]
     Modules --> Context["ForsettiContext<br/>services, events, logging, routing"]
     Context --> EventBus["EventBus"]
@@ -50,7 +52,7 @@ Forsetti sits between the host application and app-owned modules. The host owns 
 | Contract first | Every module has a manifest and a public entry point before it can activate. |
 | Boundary first | Lower-level targets do not import upper-level targets; app code does not patch framework internals. |
 | Runtime policy | Compatibility, capabilities, and entitlements are evaluated before lifecycle code runs. |
-| Structured UI | Modules contribute toolbar actions, view injections, and overlays through data contracts. |
+| Structured UI | Modules contribute toolbar actions, view injections, overlays, and declared UI IDs through data contracts. |
 | Native first | Swift, SwiftPM, SwiftUI, StoreKit, Foundation, and Apple-native platform services are the intended path. |
 | Single active UI | Service modules can run concurrently, while the default UI/app model keeps exactly one active UI module. |
 | Scoped services | Modules resolve host services through capability-scoped contexts. |
@@ -73,10 +75,10 @@ sequenceDiagram
     Runtime->>Ent: refreshEntitlements()
     Runtime->>Manager: restore persisted activation
     Host->>Manager: activateModule(moduleID)
-    Manager->>Manager: compatibility report
+    Manager->>Manager: compatibility report and registration check
     Manager->>Ent: isUnlocked(moduleID, productID)
     Ent-->>Manager: unlocked or locked
-    Manager->>Manager: validate module identity and capabilities
+    Manager->>Manager: validate identity, runtime requirements, and capabilities
     Manager->>Module: start(scoped context)
     Manager->>UI: apply UI contributions
     Manager-->>Host: refreshed state
@@ -106,6 +108,7 @@ sequenceDiagram
 | [Xcode Templates](Xcode-Templates) | Production starter template, module templates, install scripts, and development mode. |
 | [Testing and Guardrails](Testing-and-Guardrails) | Test suites, CI checks, architecture enforcement, and pre-merge expectations. |
 | [Operational Workflows](Operational-Workflows) | Manual wiki maintenance, releases, version updates, and consumer integration workflows. |
+| [Versioning and Releases](Versioning-and-Releases) | SemVer rules, PR-time version updates, workflow behavior, and release handoff. |
 | [Security, Privacy, and Reliability](Security-Privacy-and-Reliability) | Secure integration practices and performance expectations. |
 | [Troubleshooting](Troubleshooting) | Common failure modes, root causes, and fixes. |
 | [API Reference](API-Reference) | Public types, responsibilities, and usage notes. |

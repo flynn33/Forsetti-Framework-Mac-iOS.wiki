@@ -1,6 +1,6 @@
 # Security, Privacy, and Reliability
 
-Forsetti's security model is based on explicit capabilities, host-owned services, entitlement gates, and bounded module communication.
+Forsetti's security model is based on explicit capabilities, host-owned services, entitlement gates, registration records, runtime requirements, and bounded module communication.
 
 ## Trust Boundary Map
 
@@ -12,7 +12,9 @@ flowchart LR
     Context --> Logger["Logger"]
     Context --> Router["Overlay router"]
     Host["Host app"] --> Policy["Capability and entitlement policy"]
+    Host --> Registration["RegistrationStore"]
     Policy --> Runtime["Runtime activation"]
+    Registration --> Runtime
     Runtime --> Module
 ```
 
@@ -23,6 +25,8 @@ Modules are not trusted with arbitrary host access. They receive the capabilitie
 | Area | Practice |
 | --- | --- |
 | Capabilities | Request only the capabilities the module actually needs. |
+| Runtime requirements | Declare required I/O, UI IDs, data isolation, and provider roles before activation. |
+| Registration records | Treat manifest drift as a deployment signal, not as a recoverable runtime guess. |
 | Entitlements | Treat `iapProductID` as activation policy, not display state. |
 | Services | Resolve protocols from `ForsettiContext`; do not reach into host internals. |
 | Secure storage | Use `KeychainSecureStorageService` through default platform services for production. Keep `InMemorySecureStorageService` for explicit tests/debug wiring only. |
@@ -51,7 +55,7 @@ Telemetry is a host-owned decision. Modules should describe intent through servi
 | Cold start | Keep manifests small and module `start(context:)` fast. |
 | Large module counts | Prefer service modules for shared background work and keep UI module discovery deterministic. |
 | Offline entitlements | StoreKit can use local entitlement state; design paid modules to handle temporary refresh delays. |
-| Activation failures | Fail before `start(context:)` when compatibility or entitlements are invalid. |
+| Activation failures | Fail before `start(context:)` when registration, compatibility, entitlements, capabilities, or runtime requirements are invalid. |
 | Deactivation | Implement `stop(context:)` idempotently and release module-owned resources. |
 | UI composition | Keep view injection slots stable and avoid expensive work during surface rebuilds. |
 
@@ -59,7 +63,9 @@ Telemetry is a host-owned decision. Modules should describe intent through servi
 
 ```mermaid
 flowchart LR
-    Manifest["Manifest"] --> EarlyFail["Early compatibility failure"]
+    Manifest["Manifest"] --> Registration["Registration check"]
+    Registration --> EarlyFail["Early activation failure"]
+    Requirement["Runtime requirements"] --> EarlyFail
     Entitlement["Entitlement"] --> EarlyFail
     Registry["Registry"] --> Start["start(context)"]
     Start --> Success["Active module"]
@@ -71,6 +77,8 @@ flowchart LR
 ## Production Readiness Checklist
 
 - Capability list reviewed for each module.
+- Runtime requirements reviewed for service, UI, data isolation, and default-role dependencies.
+- Registration store behavior is verified for the app deployment model.
 - Entitlement provider is production-appropriate for the target platform.
 - Debug unlock providers are not used in release builds.
 - Sensitive services are host-owned and backed by production storage.

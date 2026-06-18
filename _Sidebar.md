@@ -19,6 +19,7 @@
 
 - [Testing and Guardrails](Testing-and-Guardrails)
 - [Operational Workflows](Operational-Workflows)
+- [Versioning and Releases](Versioning-and-Releases)
 - [Security, Privacy, and Reliability](Security-Privacy-and-Reliability)
 - [Troubleshooting](Troubleshooting)
 

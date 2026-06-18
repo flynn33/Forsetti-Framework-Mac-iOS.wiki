@@ -1,54 +1,124 @@
 # Entitlements and Capabilities
 
-Forsetti evaluates two policy gates before module activation: capability permission and entitlement unlock state.
-Capability checks also apply after activation eligibility: module contexts expose services only when the active module has the matching granted capability, and UI contributions require matching UI capabilities before they are applied.
+Forsetti evaluates module access in layers. Capabilities describe what a module is allowed to ask for. Entitlements decide whether the module is unlocked. Runtime requirements prove that declared needs can actually be satisfied before lifecycle code starts.
 
-## Activation Gate Stack
+## Gate Stack
 
 ```mermaid
 flowchart TD
     Manifest["ModuleManifest"] --> Compatibility["CompatibilityChecker"]
-    Compatibility --> Schema["schemaVersion"]
+    Compatibility --> Schema["schemaVersion and manifestTemplateVersion"]
     Compatibility --> Platform["supportedPlatforms"]
     Compatibility --> Version["Forsetti version range"]
-    Compatibility --> Capabilities["CapabilityPolicy"]
-    Capabilities --> Report{"Compatible?"}
+    Compatibility --> Policy["CapabilityPolicy"]
+    Policy --> Report{"Compatible?"}
     Report -- no --> Block["Block activation"]
     Report -- yes --> Entitlement["EntitlementProvider.isUnlocked"]
     Entitlement --> Unlocked{"Unlocked?"}
     Unlocked -- no --> Locked["moduleLocked"]
-    Unlocked -- yes --> Scoped["Build module-scoped context"]
-    Scoped --> Contributions["Validate UI contribution capabilities"]
-    Contributions --> Start["start(context)"]
+    Unlocked -- yes --> Context["Build capability-scoped context"]
+    Context --> RuntimeReq["Validate runtime requirements"]
+    RuntimeReq --> UIReq["Validate UI contribution declarations"]
+    UIReq --> Start["start(context)"]
 ```
 
 ## Capability Policy
 
-| Type | Behavior |
+| Policy | Behavior |
 | --- | --- |
-| `AllowAllCapabilityPolicy` | Allows every capability except framework-reserved checks enforced by compatibility logic. |
-| `FixedCapabilityPolicy` | Allows only the configured set of capabilities. |
+| `AllowAllCapabilityPolicy` | Allows requested capabilities. Useful for tests, local development, and simple hosts. |
+| `FixedCapabilityPolicy` | Allows only the configured capability set. Useful for locked-down hosts and focused tests. |
 | Custom policy | Implement `CapabilityPolicy.evaluate(moduleID:capability:)` for product-specific governance. |
 
-The current compatibility checker always denies `ui_theme_mask` because framework shell theming is reserved.
+`CompatibilityChecker` reports `capabilityDenied` when the selected policy denies a requested capability. The checker no longer applies a blanket denial to `ui_theme_mask`; however, the default `ModuleManager` still strips theme masks before publishing UI surface state because host shell theming remains controlled by the host.
 
-## Runtime Capability Enforcement
+## Capability Families
 
-| Runtime Surface | Required Capability |
-| --- | --- |
-| `NetworkingService` | `networking` |
-| `StorageService` | `storage` |
-| `SecureStorageService` | `secure_storage` |
-| `FileExportService` | `file_export` |
-| `TelemetryService` | `telemetry` |
-| Toolbar item contributions | `toolbar_items` |
-| View injection contributions | `view_injection` |
-| Overlay schema contributions | `routing_overlay` |
-| Theme mask contributions | `ui_theme_mask` and framework policy approval |
+| Capability | Raw Value | Runtime Surface |
+| --- | --- | --- |
+| `networking` | `networking` | `NetworkingService` |
+| `storage` | `storage` | `StorageService` |
+| `secureStorage` | `secure_storage` | `SecureStorageService` |
+| `fileExport` | `file_export` | `FileExportService` |
+| `cryptoUtilities` | `crypto_utilities` | Cryptographic utilities when provided by the host. |
+| `telemetry` | `telemetry` | `TelemetryService` |
+| `routingOverlay` | `routing_overlay` | Overlay schema and route/pointer publication. |
+| `uiThemeMask` | `ui_theme_mask` | Theme-mask declaration and validation; default publication is sanitized. |
+| `toolbarItems` | `toolbar_items` | Toolbar item publication. |
+| `viewInjection` | `view_injection` | Slot-based SwiftUI view injection. |
+| `sharedDatabase` | `shared_database` | `SharedDatabaseService` or a default-role service module. |
+| `authentication` | `authentication` | `AuthenticationService` or a default-role service module. |
+| `diagnostics` | `diagnostics` | `DiagnosticsService` or a default-role service module. |
+| `api` | `api` | `APIService` or a default-role service module. |
+| `security` | `security` | `SecurityService` or a default-role service module. |
 
-Unknown service types are denied by default by the capability-scoped service provider. Denied service resolution is logged as a warning and returns `nil`.
+Unknown service types are denied by default by `CapabilityScopedServiceProvider`. Denied service resolution is logged as a warning and returns `nil`.
 
-Module identity is supplied by the scoped context. Scoped modules can publish events and send module messages only as their own module ID.
+## Scoped Service Resolution
+
+```mermaid
+sequenceDiagram
+    participant Module as Module
+    participant Context as ForsettiContext
+    participant Scoped as CapabilityScopedServiceProvider
+    participant Host as Host ServiceContainer
+    participant Log as ForsettiLogger
+
+    Module->>Context: services.resolve(TelemetryService.self)
+    Context->>Scoped: resolve(TelemetryService)
+    Scoped->>Scoped: map service type to telemetry capability
+    alt capability granted
+        Scoped->>Host: resolve(TelemetryService)
+        Host-->>Module: service or nil
+    else capability missing or unmapped
+        Scoped->>Log: warning
+        Scoped-->>Module: nil
+    end
+```
+
+The module can publish events and send module messages only as its own bound module ID. Attempts to spoof another module ID are rejected by the scoped context.
+
+## Runtime Requirement Enforcement
+
+```mermaid
+flowchart TD
+    Manifest["Module manifest"] --> IO["runtimeRequirements.io"]
+    Manifest --> Data["runtimeRequirements.dataIsolation"]
+    Manifest --> Role["defaultModuleRole"]
+    IO --> CapCheck["Each I/O kind requires matching capability"]
+    IO --> ProviderCheck["Required I/O requires available provider"]
+    Data --> Shared{"framework_mediated_shared?"}
+    Shared -- yes --> SharedProvider["shared_database provider must exist"]
+    Data --> RoleDeps["requiredDefaultRoles must be available"]
+    Role --> RoleType["Role must match moduleType"]
+    Role --> RoleCap["Service roles require matching capability"]
+```
+
+Activation fails with `unsatisfiedRuntimeRequirement` when a required provider, capability, role, or declaration is missing.
+
+## Default Provider Roles
+
+| Role | Valid Provider Module | Required Capability | Consumer Dependency |
+| --- | --- | --- | --- |
+| `ui` | `ui` or `app` | none | Host can identify a default UI/app module. |
+| `shared_database` | `service` | `shared_database` | Consumers can require shared database availability. |
+| `authentication` | `service` | `authentication` | Consumers can require authentication availability. |
+| `diagnostics` | `service` | `diagnostics` | Consumers can require diagnostics availability. |
+| `api` | `service` | `api` | Consumers can require API provider availability. |
+| `security` | `service` | `security` | Consumers can require security provider availability. |
+
+Default roles are manifest-level contracts. They do not create services automatically; the host still owns concrete service adapters and module registry wiring.
+
+## UI Contribution Enforcement
+
+| Contribution | Required Capability | Additional Template `1.1` Declaration |
+| --- | --- | --- |
+| Toolbar items | `toolbar_items` | `runtimeRequirements.ui.toolbarItemIDs` |
+| View injections | `view_injection` | `runtimeRequirements.ui.viewIDs` and `slotIDs` |
+| Overlay schema | `routing_overlay` | `runtimeRequirements.ui.routeIDs` and `pointerIDs` |
+| Theme mask | `ui_theme_mask` | `runtimeRequirements.ui.themeIDs`; validated, then stripped by default publication. |
+
+Template `1.1` UI/app modules with any UI contributions must include `runtimeRequirements.ui`. Undeclared contribution IDs fail activation before the surface manager is updated.
 
 ## Entitlement Providers
 
@@ -97,11 +167,14 @@ sequenceDiagram
 | `iapProductID` set and provider reports product unlocked | Module can pass entitlement gate. |
 | `iapProductID` set and provider reports product locked | Activation fails with `moduleLocked`. |
 
-## Capability Review Checklist
+## Review Checklist
 
-- Requested capabilities match actual module behavior.
+- Requested capabilities match actual service, UI, routing, and telemetry behavior.
 - Paid modules have stable product IDs before release.
 - Debug entitlement bypass cannot leak into production configuration.
 - Capability denials are covered by tests when custom policies are used.
 - Entitlement changes deactivate modules that are no longer unlocked.
-- Service resolution and UI contributions are covered by positive and negative capability tests.
+- Default-role provider modules are service modules unless the role is `ui`.
+- `runtimeRequirements.io` matches requested capabilities and provider expectations.
+- UI contribution IDs are declared under `runtimeRequirements.ui`.
+- Theme-mask declarations are not treated as host shell styling until the host explicitly supports them.
