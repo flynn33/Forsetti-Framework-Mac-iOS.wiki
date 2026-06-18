@@ -8,11 +8,13 @@ You may access the repository and wiki to evaluate Forsetti for internal assessm
 
 ## Commercial Use
 
-Production or commercial use requires a separate written license from James Daley.
+Commercial use is not permitted.
+
+Commercial licensing is not yet available. No commercial use may begin unless and until separate written commercial license terms are made available and written permission is granted.
 
 ## Personal or Non-Commercial Use
 
-Personal or non-commercial use is not automatically granted by repository access. Contact James Daley to discuss availability and terms.
+Personal use, non-commercial academic use, educational research, evaluation, and testing are permitted only within the terms of `LICENSE.md`.
 
 ## Practical Guidance
 
@@ -20,7 +22,7 @@ Personal or non-commercial use is not automatically granted by repository access
 | --- | --- |
 | Reading the repository and wiki for evaluation | Permitted for assessment. |
 | Building proof-of-concept integrations for evaluation | Permitted only within evaluation scope. |
-| Shipping an app using Forsetti | Requires written license. |
+| Shipping a commercial app using Forsetti | Not permitted; commercial licensing is not yet available. |
 | Copying Forsetti source into another product | Not permitted without written authorization. |
 | Redistributing Forsetti as part of another framework or SDK | Not permitted without written authorization. |
 
