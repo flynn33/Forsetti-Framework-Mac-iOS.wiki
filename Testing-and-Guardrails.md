@@ -56,7 +56,6 @@ Use the script check when editing PR version automation, version files, release 
 | `guardrails.yml` | Runs package tests and repository guardrails. |
 | `lint-pr.yml` | Validates pull request titles against conventional commit-style formats. |
 | `pr-version.yml` | Updates SemVer files on same-repository pull requests unless the PR title is `chore:`. |
-| `release-please.yml` | Maintains release PRs, changelog, tags, and GitHub releases after changes reach `main`. |
 
 Wiki publishing is manual through the GitHub Wiki repository so curated pages, diagrams, and operational guidance stay separate from repository source changes.
 
@@ -94,7 +93,7 @@ sequenceDiagram
     participant Version as PR Version Workflow
     participant Checks as Tests and Guardrails
     participant Main as main
-    participant Release as Release Please
+    participant Release as Release Process
 
     Author->>PR: open PR with conventional title
     PR->>Version: parse title/body
@@ -106,7 +105,7 @@ sequenceDiagram
     PR->>Checks: run guardrails, tests, title lint
     Checks-->>PR: status
     PR->>Main: merge when checks pass
-    Main->>Release: release workflow evaluates release state
+    Main->>Release: release work evaluates release state
 ```
 
 ## Pre-Merge Quality Bar

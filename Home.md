@@ -21,7 +21,7 @@ _Last updated: June 18, 2026_
 | Build a module | [Module Model and Manifests](Module-Model-and-Manifests) | Create a module class, manifest, registry entry, and lifecycle implementation. |
 | Wire app UI | [Host UI and Surfaces](Host-UI-and-Surfaces) | Connect toolbar items, view injections, overlays, and active UI modules. |
 | Gate paid features | [Entitlements and Capabilities](Entitlements-and-Capabilities) | Enforce unlock state and capability policy before activation. |
-| Understand releases | [Versioning and Releases](Versioning-and-Releases) | Follow SemVer, PR-time version updates, and Release Please handoff. |
+| Understand releases | [Versioning and Releases](Versioning-and-Releases) | Follow SemVer, PR-time version updates, and release handoff. |
 | Ship safely | [Testing and Guardrails](Testing-and-Guardrails) | Run the checks that protect package boundaries and runtime behavior. |
 
 ## System at a Glance

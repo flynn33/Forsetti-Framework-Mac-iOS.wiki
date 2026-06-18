@@ -77,7 +77,7 @@ flowchart TD
 - Wiki pages are updated when architecture, API, workflows, templates, or runtime behavior change.
 - Mermaid diagrams are kept aligned with current code paths.
 - Manifest examples use schema `1.1` and manifest template `1.1`.
-- Versioning guidance matches `pr-version.yml`, `release-please.yml`, and `Scripts/update-pr-version.py`.
+- Versioning guidance matches `pr-version.yml` and `Scripts/update-pr-version.py`.
 - No stale claims remain about denied capabilities, manifest fields, or release behavior.
 
 ## Release Checklist
@@ -87,10 +87,10 @@ flowchart TD
 - `swift test` passes.
 - `Scripts/verify-forsetti-guardrails.sh` passes.
 - Framework version files are aligned: `version.txt`, `Sources/ForsettiCore/ForsettiVersion.swift`, and the README marker.
-- `.release-please-manifest.json` changes only as release state.
+- `.release-please-manifest.json` changes only as release configuration state.
 - Changelog describes behavior and documentation changes when releasing.
 - Wiki pages are updated manually for architecture, API, or workflow changes.
-- Release Please handles release PRs, tags, changelog updates, and GitHub releases after changes reach `main`.
+- Release publication handles tags, changelog updates, and GitHub releases after changes reach `main`.
 
 ## Red Flags
 

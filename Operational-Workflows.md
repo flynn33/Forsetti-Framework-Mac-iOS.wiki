@@ -27,8 +27,8 @@ flowchart TD
     Title --> Version["pr-version.yml updates SemVer files unless chore"]
     Version --> Checks["Guardrails and title lint"]
     Checks --> Merge["Merge to main"]
-    Merge --> ReleasePlease["release-please.yml"]
-    ReleasePlease --> Release["Release PR, tag, changelog, and GitHub release"]
+    Merge --> Release["Post-merge release process"]
+    Release --> ReleaseOutputs["Tag, changelog, and GitHub release when applicable"]
     Release --> Docs["Review README and wiki for user-facing changes"]
 ```
 
@@ -41,7 +41,7 @@ For detailed version bump rules, see [Versioning and Releases](Versioning-and-Re
 | --- | --- |
 | `Sources/ForsettiCore/ForsettiVersion.swift` | Runtime version constant. |
 | `version.txt` | Plain version value. |
-| `.release-please-manifest.json` | Release Please release state; not changed by PR version automation. |
+| `.release-please-manifest.json` | Release configuration state; not changed by PR version automation. |
 | `README.md` | Visible version and release links. |
 | `CHANGELOG.md` | User-facing changes when a release PR is prepared. |
 | Wiki pages | Manual update only when architecture, API, workflows, or integration guidance changes. |
@@ -70,7 +70,7 @@ flowchart TD
     Tests --> Docs["Update README/wiki/API reference"]
     Docs --> Version["Confirm PR version behavior"]
     Version --> Guardrails["Run swift test and guardrails"]
-    Guardrails --> Changelog["Release Please handles changelog on main"]
+    Guardrails --> Changelog["Handle changelog during release work"]
 ```
 
 ## Documentation Ownership

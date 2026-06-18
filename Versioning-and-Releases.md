@@ -12,7 +12,7 @@ flowchart LR
     TXT --> Runtime["Release and workflow scripts"]
     Swift --> Compatibility["Manifest compatibility checks"]
     Readme --> Users["Repository readers"]
-    ReleaseState[".release-please-manifest.json"] --> Release["Release Please release state"]
+    ReleaseState[".release-please-manifest.json"] --> Release["Release configuration state"]
 ```
 
 | File | Owner | Why It Exists |
@@ -21,7 +21,7 @@ flowchart LR
 | `Sources/ForsettiCore/ForsettiVersion.swift` | Runtime | Supplies the version used by manifest compatibility checks. |
 | `README.md` | Documentation | Displays the current framework version to users. |
 
-The three framework version values must match. `.release-please-manifest.json` is Release Please release state and can trail the PR-updated framework version until a release PR lands.
+The three framework version values must match. `.release-please-manifest.json` is release configuration state and is not changed by the PR version workflow.
 
 ## PR-Time Version Logic
 
@@ -61,24 +61,21 @@ flowchart TD
 
 The workflow uses the same supported title types as `lint-pr.yml`. The skip rule is intentional: a `chore:` PR means repository maintenance that should not represent a framework version change. The workflow fails chore PRs if version files already differ from the target branch.
 
-## Release Please Role
+## Release Handoff
 
-Release Please runs after changes land on `main`. It remains responsible for release pull requests, changelog management, tags, and GitHub releases.
+The PR version workflow keeps framework version files aligned before merge. It does not publish releases, tags, or changelog entries. Release publication is a separate post-merge process.
 
 ```mermaid
 sequenceDiagram
     participant PR as Pull Request
     participant Version as PR Version Workflow
     participant Main as main
-    participant RP as Release Please
-    participant Release as GitHub Release
+    participant Release as Release Process
 
     PR->>Version: title/body drive SemVer
     Version-->>PR: version files updated
     PR->>Main: merge
-    Main->>RP: release workflow runs
-    RP-->>Main: release PR or release update
-    RP->>Release: tag and release when applicable
+    Main->>Release: prepare changelog, tag, and release when applicable
 ```
 
 ## Reviewer Checklist
@@ -87,7 +84,7 @@ sequenceDiagram
 - Breaking changes use `!` or a `BREAKING CHANGE:` body marker.
 - `chore:` is used only when no framework version change should occur.
 - Version commit, when present, changes only `version.txt`, `Sources/ForsettiCore/ForsettiVersion.swift`, and the README version marker.
-- Changelog and release notes remain accurate for user-visible behavior.
+- Changelog and release notes remain accurate for user-visible behavior when a release is published.
 
 ## Failure Modes
 
