@@ -87,9 +87,10 @@ flowchart TD
 - `swift test` passes.
 - `Scripts/verify-forsetti-guardrails.sh` passes.
 - Framework version files are aligned: `version.txt`, `Sources/ForsettiCore/ForsettiVersion.swift`, and the README marker.
-- `.release-please-manifest.json` changes only as release configuration state.
+- `.release-please-manifest.json` changes only as retained release configuration state.
 - Changelog describes behavior and documentation changes when releasing.
 - Wiki pages are updated manually for architecture, API, or workflow changes.
+- The tracked wiki archive is regenerated after wiki page changes.
 - Release publication handles tags, changelog updates, and GitHub releases after changes reach `main`.
 
 ## Red Flags

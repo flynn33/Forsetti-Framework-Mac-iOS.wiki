@@ -40,14 +40,21 @@ Run both before pushing runtime, package-boundary, manifest, or template changes
 
 ## Version Workflow Checks
 
+Run this from the repository root:
+
 ```bash
 python3 -m py_compile Scripts/update-pr-version.py
-python3 Scripts/update-pr-version.py \
-  --base-version 0.1.0 \
-  --title "feat: add runtime feature"
+tmpdir="$(mktemp -d)"
+cp -R version.txt README.md Sources "$tmpdir/"
+(
+  cd "$tmpdir"
+  python3 "$OLDPWD/Scripts/update-pr-version.py" \
+    --base-version 0.1.3 \
+    --title "docs: align documentation surfaces"
+)
 ```
 
-Use the script check when editing PR version automation, version files, release configuration, or documentation that describes release behavior.
+Use the script check when editing PR version automation, version files, release configuration, or documentation that describes release behavior. A `docs:` title should produce the next patch version in the copied files; a `chore:` title should skip the update.
 
 ## CI Workflows
 

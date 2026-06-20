@@ -4,13 +4,26 @@
 ![iOS 17](https://img.shields.io/badge/iOS-17+-111111?logo=apple&logoColor=white)
 ![macOS 14](https://img.shields.io/badge/macOS-14+-111111?logo=apple&logoColor=white)
 ![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-2ea44f)
-![Version](https://img.shields.io/badge/Forsetti-0.1.1-blue)
+![Version](https://img.shields.io/badge/Forsetti-0.1.3-blue)
 
 Forsetti is an Apple-native modular runtime framework for iOS and macOS applications. It gives a host app a controlled way to discover, validate, unlock, activate, and render modules while keeping dependency direction explicit.
 
-_Last updated: June 18, 2026_
+_Last updated: June 20, 2026_
 
 > **Reader promise:** this wiki is the comprehensive operating manual. It explains the architecture, runtime logic, module workflows, UI contribution model, entitlement gates, testing guardrails, and production handoff process.
+
+## Current Project Snapshot
+
+| Surface | Current State |
+| --- | --- |
+| Swift tools version | SwiftPM 5.10 |
+| Minimum platforms | iOS 17, macOS 14 |
+| Framework version | `0.1.3` |
+| Public package products | `ForsettiCore`, `ForsettiPlatform`, `ForsettiHostTemplate` |
+| Internal example target | `ForsettiModulesExample`, used for examples and tests but not exposed as a public product |
+| Active PR version workflow | `.github/workflows/pr-version.yml` |
+| Guardrail workflow | `.github/workflows/guardrails.yml` |
+| Downloadable wiki archive | [`docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip`](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip) |
 
 ## Navigation Map
 
@@ -109,6 +122,7 @@ sequenceDiagram
 | [Testing and Guardrails](Testing-and-Guardrails) | Test suites, CI checks, architecture enforcement, and pre-merge expectations. |
 | [Operational Workflows](Operational-Workflows) | Manual wiki maintenance, releases, version updates, and consumer integration workflows. |
 | [Versioning and Releases](Versioning-and-Releases) | SemVer rules, PR-time version updates, workflow behavior, and release handoff. |
+| [Downloadable Wiki Archive](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip) | Zip archive of the published wiki pages tracked in the main repository. |
 | [Security, Privacy, and Reliability](Security-Privacy-and-Reliability) | Secure integration practices and performance expectations. |
 | [Troubleshooting](Troubleshooting) | Common failure modes, root causes, and fixes. |
 | [API Reference](API-Reference) | Public types, responsibilities, and usage notes. |

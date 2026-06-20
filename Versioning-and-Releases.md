@@ -12,7 +12,7 @@ flowchart LR
     TXT --> Runtime["Release and workflow scripts"]
     Swift --> Compatibility["Manifest compatibility checks"]
     Readme --> Users["Repository readers"]
-    ReleaseState[".release-please-manifest.json"] --> Release["Release configuration state"]
+    ReleaseState[".release-please-manifest.json"] --> Release["Retained release configuration state"]
 ```
 
 | File | Owner | Why It Exists |
@@ -21,7 +21,7 @@ flowchart LR
 | `Sources/ForsettiCore/ForsettiVersion.swift` | Runtime | Supplies the version used by manifest compatibility checks. |
 | `README.md` | Documentation | Displays the current framework version to users. |
 
-The three framework version values must match. `.release-please-manifest.json` is release configuration state and is not changed by the PR version workflow.
+The three framework version values must match. `.release-please-manifest.json` is retained release configuration state and is not changed by the PR version workflow.
 
 ## PR-Time Version Logic
 
@@ -97,11 +97,18 @@ sequenceDiagram
 
 ## Local Smoke Test
 
+Run this from the repository root:
+
 ```bash
 python3 -m py_compile Scripts/update-pr-version.py
-python3 Scripts/update-pr-version.py \
-  --base-version 0.1.0 \
-  --title "feat: add runtime feature"
+tmpdir="$(mktemp -d)"
+cp -R version.txt README.md Sources "$tmpdir/"
+(
+  cd "$tmpdir"
+  python3 "$OLDPWD/Scripts/update-pr-version.py" \
+    --base-version 0.1.3 \
+    --title "docs: align documentation surfaces"
+)
 ```
 
-The feature example should produce `0.2.0`; a `fix:` or `docs:` title should produce `0.1.1`; a `chore:` title should skip.
+The copied files should update to `0.1.4`; a `chore:` title should report `skipped=true` and leave the copied version files unchanged.

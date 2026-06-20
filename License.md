@@ -26,4 +26,4 @@ Personal use, non-commercial academic use, educational research, evaluation, and
 | Copying Forsetti source into another product | Not permitted without written authorization. |
 | Redistributing Forsetti as part of another framework or SDK | Not permitted without written authorization. |
 
-For full legal terms, see `LICENSE.md` in the main repository.
+For full legal terms, see [`LICENSE.md`](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/LICENSE.md) in the main repository.

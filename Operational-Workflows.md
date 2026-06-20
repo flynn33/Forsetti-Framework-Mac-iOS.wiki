@@ -35,16 +35,27 @@ flowchart TD
 Release automation does not update or publish the wiki. Wiki updates are intentional documentation changes that are committed directly to the wiki repository.
 For detailed version bump rules, see [Versioning and Releases](Versioning-and-Releases).
 
+When wiki pages change, regenerate the tracked archive in the main repository:
+
+```bash
+git -C /path/to/Forsetti-Framework-Mac-iOS.wiki archive \
+  --format=zip \
+  --output=/path/to/Forsetti-Framework-Mac-iOS/docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip \
+  --prefix=Forsetti-Framework-Mac-iOS-wiki/ \
+  HEAD
+```
+
 ## Version Update Checklist
 
 | File | Expected Update |
 | --- | --- |
 | `Sources/ForsettiCore/ForsettiVersion.swift` | Runtime version constant. |
 | `version.txt` | Plain version value. |
-| `.release-please-manifest.json` | Release configuration state; not changed by PR version automation. |
+| `.release-please-manifest.json` | Retained release configuration state; not changed by PR version automation. |
 | `README.md` | Visible version and release links. |
 | `CHANGELOG.md` | User-facing changes when a release PR is prepared. |
 | Wiki pages | Manual update only when architecture, API, workflows, or integration guidance changes. |
+| `docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip` | Regenerated after wiki page changes so the repository archive mirrors the published wiki. |
 
 ## Consumer Integration Workflow
 
