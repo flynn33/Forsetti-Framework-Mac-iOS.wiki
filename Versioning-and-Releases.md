@@ -106,9 +106,9 @@ cp -R version.txt README.md Sources "$tmpdir/"
 (
   cd "$tmpdir"
   python3 "$OLDPWD/Scripts/update-pr-version.py" \
-    --base-version 0.1.3 \
+    --base-version 0.1.0 \
     --title "docs: align documentation surfaces"
 )
 ```
 
-The copied files should update to `0.1.4`; a `chore:` title should report `skipped=true` and leave the copied version files unchanged.
+The copied files should update to `0.1.1`; a `chore:` title should report `skipped=true` and leave the copied version files unchanged.

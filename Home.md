@@ -4,7 +4,7 @@
 ![iOS 17](https://img.shields.io/badge/iOS-17+-111111?logo=apple&logoColor=white)
 ![macOS 14](https://img.shields.io/badge/macOS-14+-111111?logo=apple&logoColor=white)
 ![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-2ea44f)
-![Version](https://img.shields.io/badge/Forsetti-0.1.3-blue)
+![Version](https://img.shields.io/badge/Forsetti-0.1.4-blue)
 
 Forsetti is an Apple-native modular runtime framework for iOS and macOS applications. It gives a host app a controlled way to discover, validate, unlock, activate, and render modules while keeping dependency direction explicit.
 
@@ -18,7 +18,7 @@ _Last updated: June 20, 2026_
 | --- | --- |
 | Swift tools version | SwiftPM 5.10 |
 | Minimum platforms | iOS 17, macOS 14 |
-| Framework version | `0.1.3` |
+| Framework version | `0.1.4` |
 | Public package products | `ForsettiCore`, `ForsettiPlatform`, `ForsettiHostTemplate` |
 | Internal example target | `ForsettiModulesExample`, used for examples and tests but not exposed as a public product |
 | Active PR version workflow | `.github/workflows/pr-version.yml` |

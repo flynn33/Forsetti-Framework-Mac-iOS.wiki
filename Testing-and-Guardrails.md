@@ -49,7 +49,7 @@ cp -R version.txt README.md Sources "$tmpdir/"
 (
   cd "$tmpdir"
   python3 "$OLDPWD/Scripts/update-pr-version.py" \
-    --base-version 0.1.3 \
+    --base-version 0.1.0 \
     --title "docs: align documentation surfaces"
 )
 ```
