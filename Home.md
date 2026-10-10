@@ -4,13 +4,15 @@
 ![iOS 17](https://img.shields.io/badge/iOS-17+-111111?logo=apple&logoColor=white)
 ![macOS 14](https://img.shields.io/badge/macOS-14+-111111?logo=apple&logoColor=white)
 ![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-2ea44f)
-![Version](https://img.shields.io/badge/Forsetti-0.1.5-blue)
+![Version](https://img.shields.io/badge/Forsetti-0.2.0-blue)
 
 Forsetti is an Apple-native modular runtime framework for iOS and macOS applications. It gives a host app a controlled way to discover, validate, unlock, activate, and render modules while keeping dependency direction explicit.
 
 _Last updated: October 10, 2026_
 
 Before integrating an application, read the [Consumption Policy](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/CONSUMPTION_POLICY.md). It defines the supported package products, approved scaffold outputs, and the boundary between framework maintenance and consumer integration.
+
+For an independent application, start with [Forsetti SDK](Forsetti-SDK): the curated developer kit and pinned source-based remote runtime dependency. The kit supplies approved scaffolds and portable tools without requiring a framework-development checkout. GitHub's automatic source-code archive is not the SDK.
 
 > **Reader promise:** this wiki is the comprehensive operating manual. It explains the architecture, runtime logic, module workflows, UI contribution model, entitlement gates, testing guardrails, and production handoff process.
 
@@ -20,7 +22,8 @@ Before integrating an application, read the [Consumption Policy](https://github.
 | --- | --- |
 | Swift tools version | SwiftPM 5.10 |
 | Minimum platforms | iOS 17, macOS 14 |
-| Framework version | `0.1.5` |
+| Framework / SDK version | `0.2.0` |
+| SDK distribution | Separately named `Forsetti-SDK-0.2.0.zip` plus `SHA256SUMS`; source-based runtime pin and actual verification evidence are recorded in `sdk-manifest.json`. |
 | Public package products | `ForsettiCore`, `ForsettiPlatform`, `ForsettiHostTemplate` |
 | Internal example target | `ForsettiModulesExample`, used for examples and tests but not exposed as a public product |
 | Version updates | Retained `Scripts/update-pr-version.py`, run manually when a version update is intended |
@@ -31,6 +34,7 @@ Before integrating an application, read the [Consumption Policy](https://github.
 
 | Need | Start Here | Outcome |
 | --- | --- | --- |
+| Integrate an independent application | [Forsetti SDK](Forsetti-SDK) | Add the pinned public runtime products, generate app-owned scaffolds, and verify target/resource ownership. |
 | Understand the system | [Architecture Overview](Architecture-Overview) | Know the targets, dependency direction, and runtime roles. |
 | Pick a deployment shape | [Integration Patterns](Integration-Patterns) | Choose Pattern A, B, C, or D without mixing responsibilities. |
 | Build a module | [Module Model and Manifests](Module-Model-and-Manifests) | Create a module class, manifest, registry entry, and lifecycle implementation. |
@@ -115,6 +119,7 @@ sequenceDiagram
 
 | Page | Why It Exists |
 | --- | --- |
+| [Forsetti SDK](Forsetti-SDK) | Curated developer-kit downloads, immutable dependency identity, onboarding, resource ownership, and verification coverage. |
 | [Architecture Overview](Architecture-Overview) | Target graph, boundary model, and runtime component responsibilities. |
 | [Runtime Lifecycle](Runtime-Lifecycle) | Boot, discovery, activation, restore, entitlement reconciliation, and shutdown. |
 | [Module Model and Manifests](Module-Model-and-Manifests) | Protocols, manifest schema, module types, validation rules, and authoring workflow. |

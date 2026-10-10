@@ -3,6 +3,7 @@
 ## Start Here
 
 - [Home](Home)
+- [Forsetti SDK](Forsetti-SDK)
 - [Architecture Overview](Architecture-Overview)
 - [Integration Patterns](Integration-Patterns)
 - [Xcode Templates](Xcode-Templates)

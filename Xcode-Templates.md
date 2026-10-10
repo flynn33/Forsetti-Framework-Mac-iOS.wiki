@@ -19,7 +19,7 @@ The approved scaffolds are the four `.xctemplate` directories under `XcodeTempla
 
 ```mermaid
 flowchart TD
-    A["Clone framework outside consumer source tree"] --> B["Run development-time install script"]
+    A["Extract curated Forsetti SDK outside consumer tree"] --> B["Run development-time install script"]
     B --> C["Create ~/Library/Developer/Xcode/Templates/Project Templates/Forsetti"]
     C --> D["Copy Forsetti templates"]
     D --> E["Open Xcode"]
@@ -27,16 +27,40 @@ flowchart TD
 ```
 
 ```bash
-Scripts/install-forsetti-xcode-template.sh
+FORSETTI_SDK="/path/to/Forsetti-SDK-0.2.0"
+"$FORSETTI_SDK/Scripts/install-forsetti-xcode-template.sh"
+# Optional custom category directory:
+"$FORSETTI_SDK/Scripts/install-forsetti-xcode-template.sh" \
+  --destination "/path/with spaces/Forsetti"
 ```
 
-Run this utility from a separate framework checkout. The installer, `.xctemplate` directories, and `TemplateInfo.plist` are development-time material and must not be added to consumer targets or the shipping app bundle. The checkout must not become a vendored dependency, submodule, subtree, or copied app foundation.
+Use the extracted [Forsetti SDK](Forsetti-SDK). The installer locates the approved payloads relative to its own script, regardless of current directory. A separate framework checkout remains an optional development/evaluation path; it is not required for SDK onboarding. The installer, `.xctemplate` directories, and `TemplateInfo.plist` are development-time material and must not be added to consumer targets or the shipping app bundle. Neither the kit nor a checkout becomes a vendored dependency, submodule, subtree, or copied app foundation.
 
 To remove installed templates:
 
 ```bash
-Scripts/uninstall-forsetti-xcode-template.sh
+"$FORSETTI_SDK/Scripts/uninstall-forsetti-xcode-template.sh"
+# For the custom category above:
+"$FORSETTI_SDK/Scripts/uninstall-forsetti-xcode-template.sh" \
+  --destination "/path/with spaces/Forsetti"
 ```
+
+Both utilities operate on the four allowlisted Forsetti templates; unrelated installed templates are preserved. Development tools use Bash/system Python 3.9 or newer and do not require Homebrew or Node.
+
+## Noninteractive Scaffold Generation
+
+```bash
+"$FORSETTI_SDK/Scripts/generate-forsetti-scaffold.sh" \
+  --template app --name MyApplication \
+  --module-id com.example.myapplication \
+  --output "/path/to/My Application/App"
+```
+
+The generator reads the same approved `TemplateInfo.plist` definitions and Swift/JSON payloads used by Xcode. It validates Swift names/reverse-DNS module IDs, resolves placeholders and sample identities, reports exact inputs/outputs, and rejects unintended overwrites. Supply an app-owned identity. Other selections are `--template ui`, `--template service`, and `--template manifest`.
+
+Before generation, name the selected products and exact input/output destinations. Add the reported Swift files to the owning target's source phase and manifests to its resource phase. Include the generated `Resources/ForsettiManifests` as a folder resource, preserving `ForsettiManifests` in the built owning bundle; ordinary source folders/Xcode groups do not establish bundle layout. The supplied app bootstrap uses `Bundle.main`; a module package must supply its actual resource bundle when it owns manifests.
+
+Use the exact runtime commit from the extracted kit's `sdk-manifest.json` and retain `Package.resolved`. After building/running, inspect the actual app/resource bundle with `verify-forsetti-integration.sh` and perform runtime discovery/activation checks. The verifier's static findings and coverage limits do not replace those checks.
 
 ## Production Starter Architecture
 
@@ -146,7 +170,7 @@ flowchart TD
 | Symptom | Fix |
 | --- | --- |
 | Template appears but app does not compile | Add `ForsettiCore`, `ForsettiPlatform`, and `ForsettiHostTemplate` products to the target. |
-| Manifest is not discovered | Confirm it is bundled under `Resources/ForsettiManifests`. |
+| Manifest is not discovered | Confirm target resource membership, built `ForsettiManifests` layout, and the actual owning bundle passed to the loader. |
 | Module does not activate | Confirm `entryPoint` matches the registry key. |
 | Activation fails with `unsatisfiedRuntimeRequirement` | Confirm capabilities, runtime requirements, default roles, and host providers are aligned. |
 | Module activates in development but not production | Confirm production boot uses the configured app module ID and that activation succeeds before rendering. |
