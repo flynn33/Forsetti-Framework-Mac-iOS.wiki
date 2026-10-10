@@ -71,3 +71,19 @@ The integration verifier checks Git-tracked working files (or available project 
 The JSON report contains examined targets/dependencies/resources, violations, warnings, and coverage limitations. Static inspection does not prove the absence of arbitrarily reconstructed code, certify remote references or untouched cache contents, resolve all dynamic build configuration, or execute activation. Inspect custom build scripts/generated resources and the bundle actually passed to `ManifestLoader`. Treat skipped bundle checks, unresolved membership, and runtime checks as concrete work remaining; a successful static report alone is not runtime qualification.
 
 For detailed commands, follow the extracted kit's `Documentation/Getting-Started.md`, `Public-API.md`, `Module-Authoring.md`, and `Compatibility.md`. Framework-maintainer packaging/publication work is described separately in [Operational Workflows](Operational-Workflows) and the [SDK release procedure](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/docs/sdk/releasing.md).
+
+## 0.2.0 Qualification and Published Asset
+
+The signed `v0.2.0` tag resolves to qualified source/runtime commit `a986fbaa1a42919abdfc09c37b1c838706698268`. Release readback confirms `flynn33` as author, the exact tag/target, and the separately named SDK ZIP, checksum, and verification report. Later documentation updates preserve that release and version.
+
+Qualification passed 86 SDK tooling/fixture tests, 81 XCTest cases, and strict lint with zero violations. Three independent consumers produced nine successful macOS/iOS Simulator/unsigned iOS device builds and six runtime executions. The single app and dedicated UI-plus-service variants activated and showed app-owned UI on macOS/iOS Simulator; invalid schema metadata failed boot and kept module UI inactive. Final simulator screenshots were visually reviewed. Canonical policies/templates, the 34-file inventory, portable tools, negative fixtures, and byte-identical repeated packaging were verified.
+
+The actual execution environment was macOS 27.0.1 and iOS 27.0 Simulator on arm64 with Xcode 27.0/Swift 6.4. Signed device installation, physical-device acceptance, and minimum-OS execution were not performed. Read the [qualification results](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/docs/sdk/0.2.0-results.md) and [verification report](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/releases/download/v0.2.0/Forsetti-SDK-0.2.0-Verification.json) for the evidence boundaries.
+
+Published ZIP SHA-256:
+
+```text
+ba909d98362d3e4c8f7f49aa0b6714f0cfa25e5d5f51447fb3a9088003b5407f
+```
+
+Downloaded release assets were byte-compared with their local originals and the downloaded ZIP passed the separate source-provenance verifier.
