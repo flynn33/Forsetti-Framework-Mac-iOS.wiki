@@ -1,29 +1,14 @@
 # License
 
-Forsetti Framework is proprietary software owned by James Daley.
+Forsetti Framework is open source under the [Apache License, Version 2.0](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/LICENSE).
+Copyright 2026 James Daley.
 
-## Evaluation
+Use, modification, and redistribution are governed by that license. Preserve applicable license and attribution notices when distributing framework code, dependencies, or permitted scaffold material. See the main repository's `LICENSE` for the full terms.
 
-You may access the repository and wiki to evaluate Forsetti for internal assessment. Evaluation access does not grant production, redistribution, sublicensing, or commercial deployment rights.
+## Supported Integration
 
-## Commercial Use
+The [Consumption Policy](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/CONSUMPTION_POLICY.md) defines the supported engineering integration surface: the public Swift package products and explicitly designated Xcode scaffold outputs.
 
-Commercial use is not permitted.
+It directs consumer applications to use a remote package dependency and app-owned projects/modules, and prohibits using a copied or vendored framework repository as the application foundation. This is an engineering and supported-integration policy, not an additional license restriction. It does not amend or replace `LICENSE`.
 
-Commercial licensing is not yet available. No commercial use may begin unless and until separate written commercial license terms are made available and written permission is granted.
-
-## Personal or Non-Commercial Use
-
-Personal use, non-commercial academic use, educational research, evaluation, and testing are permitted only within the terms of `LICENSE.md`.
-
-## Practical Guidance
-
-| Activity | Status |
-| --- | --- |
-| Reading the repository and wiki for evaluation | Permitted for assessment. |
-| Building proof-of-concept integrations for evaluation | Permitted only within evaluation scope. |
-| Shipping a commercial app using Forsetti | Not permitted; commercial licensing is not yet available. |
-| Copying Forsetti source into another product | Not permitted without written authorization. |
-| Redistributing Forsetti as part of another framework or SDK | Not permitted without written authorization. |
-
-For full legal terms, see [`LICENSE.md`](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/LICENSE.md) in the main repository.
+Outside contributions to the main repository are not accepted. See [Contributing](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/CONTRIBUTING.md) for the repository's contribution policy.

@@ -4,11 +4,13 @@
 ![iOS 17](https://img.shields.io/badge/iOS-17+-111111?logo=apple&logoColor=white)
 ![macOS 14](https://img.shields.io/badge/macOS-14+-111111?logo=apple&logoColor=white)
 ![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-2ea44f)
-![Version](https://img.shields.io/badge/Forsetti-0.1.4-blue)
+![Version](https://img.shields.io/badge/Forsetti-0.1.5-blue)
 
 Forsetti is an Apple-native modular runtime framework for iOS and macOS applications. It gives a host app a controlled way to discover, validate, unlock, activate, and render modules while keeping dependency direction explicit.
 
-_Last updated: June 20, 2026_
+_Last updated: October 10, 2026_
+
+Before integrating an application, read the [Consumption Policy](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/CONSUMPTION_POLICY.md). It defines the supported package products, approved scaffold outputs, and the boundary between framework maintenance and consumer integration.
 
 > **Reader promise:** this wiki is the comprehensive operating manual. It explains the architecture, runtime logic, module workflows, UI contribution model, entitlement gates, testing guardrails, and production handoff process.
 
@@ -18,11 +20,11 @@ _Last updated: June 20, 2026_
 | --- | --- |
 | Swift tools version | SwiftPM 5.10 |
 | Minimum platforms | iOS 17, macOS 14 |
-| Framework version | `0.1.4` |
+| Framework version | `0.1.5` |
 | Public package products | `ForsettiCore`, `ForsettiPlatform`, `ForsettiHostTemplate` |
 | Internal example target | `ForsettiModulesExample`, used for examples and tests but not exposed as a public product |
-| Active PR version workflow | `.github/workflows/pr-version.yml` |
-| Guardrail workflow | `.github/workflows/guardrails.yml` |
+| Version updates | Retained `Scripts/update-pr-version.py`, run manually when a version update is intended |
+| Repository verification | Local tests and `Scripts/verify-forsetti-guardrails.sh`; hosted PR/version/guardrail workflows were removed on August 16, 2026 |
 | Downloadable wiki archive | [`docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip`](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip) |
 
 ## Navigation Map
@@ -107,6 +109,8 @@ sequenceDiagram
 
 `ForsettiModulesExample` remains an internal target for examples and tests, but it is not exposed as a public package product.
 
+`ForsettiHostTemplate` is a compiled library product. Its sources are not copyable app scaffolds; the approved scaffolds live under `XcodeTemplates/Project Templates/Forsetti/`. `ForsettiFramework` is the package name, not an umbrella product or importable module.
+
 ## Current Documentation Set
 
 | Page | Why It Exists |
@@ -119,9 +123,9 @@ sequenceDiagram
 | [Entitlements and Capabilities](Entitlements-and-Capabilities) | StoreKit/static entitlement behavior and capability policy gates. |
 | [Services, Events, and Diagnostics](Services-Events-and-Diagnostics) | Dependency injection, event bus, module messaging, and logging. |
 | [Xcode Templates](Xcode-Templates) | Production starter template, module templates, install scripts, and development mode. |
-| [Testing and Guardrails](Testing-and-Guardrails) | Test suites, CI checks, architecture enforcement, and pre-merge expectations. |
+| [Testing and Guardrails](Testing-and-Guardrails) | Local verification, architecture enforcement, and historical CI workflow context. |
 | [Operational Workflows](Operational-Workflows) | Manual wiki maintenance, releases, version updates, and consumer integration workflows. |
-| [Versioning and Releases](Versioning-and-Releases) | SemVer rules, PR-time version updates, workflow behavior, and release handoff. |
+| [Versioning and Releases](Versioning-and-Releases) | SemVer rules, the retained local version script, historical PR automation, and release handoff. |
 | [Downloadable Wiki Archive](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/docs/wiki/Forsetti-Framework-Mac-iOS-wiki-pages.zip) | Zip archive of the published wiki pages tracked in the main repository. |
 | [Security, Privacy, and Reliability](Security-Privacy-and-Reliability) | Secure integration practices and performance expectations. |
 | [Troubleshooting](Troubleshooting) | Common failure modes, root causes, and fixes. |
@@ -130,4 +134,8 @@ sequenceDiagram
 
 ## Non-Negotiable Integration Rule
 
-Use Forsetti through public package products and public APIs. Build app-owned modules outside the framework. Do not copy framework source into an app target, patch internals for app-specific behavior, or create backdoor dependencies from app code into framework implementation details.
+Use a remote SwiftPM/Xcode dependency and select only the public products your app targets need: `ForsettiCore`, `ForsettiPlatform`, and `ForsettiHostTemplate`. Build app-owned modules and manifest resources in an independent application project. Generate or adapt app-owned files only from the approved Xcode scaffolds.
+
+Do not copy, vendor, embed, or use the entire Forsetti repository as an application's starting tree, even if it is left unmodified. Do not copy framework library sources into the app, add internal example targets, patch internals for app-specific behavior, or commit dependency caches. SwiftPM/Xcode may fetch a managed checkout to resolve the dependency; a separate development checkout may be used to install templates or read reference material.
+
+The [Consumption Policy](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/CONSUMPTION_POLICY.md) is an engineering and supported-integration policy. It does not amend or replace the [Apache License, Version 2.0](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/LICENSE).

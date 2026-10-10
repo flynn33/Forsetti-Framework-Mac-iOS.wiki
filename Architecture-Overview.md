@@ -101,4 +101,4 @@ The control plane decides whether a module may run. The data plane is what an al
 | UI modules expose structured contributions. | Host composition remains deterministic and inspectable. |
 | Exactly one UI/app module is active by default. | Application UI ownership stays clear while service modules can run concurrently. |
 | Service dependencies are resolved through protocols. | Modules stay portable and testable. |
-| Architecture tests enforce import direction. | Boundary drift is caught in CI instead of by convention. |
+| Architecture tests enforce import direction. | Local architecture checks detect boundary drift. |

@@ -77,13 +77,13 @@ flowchart TD
 - Wiki pages are updated when architecture, API, workflows, templates, or runtime behavior change.
 - Mermaid diagrams are kept aligned with current code paths.
 - Manifest examples use schema `1.1` and manifest template `1.1`.
-- Versioning guidance matches `pr-version.yml` and `Scripts/update-pr-version.py`.
+- Versioning guidance matches the retained `Scripts/update-pr-version.py` and identifies removed hosted workflows as historical.
 - No stale claims remain about denied capabilities, manifest fields, or release behavior.
 
 ## Release Checklist
 
-- Pull request title follows the conventional format used by `lint-pr.yml`.
-- Non-`chore:` PRs include the expected version-file update.
+- When using the local version script, the supplied title follows its supported conventional format.
+- Intentional version updates keep all three framework version surfaces aligned; hosted PR automation no longer updates them.
 - `swift test` passes.
 - `Scripts/verify-forsetti-guardrails.sh` passes.
 - Framework version files are aligned: `version.txt`, `Sources/ForsettiCore/ForsettiVersion.swift`, and the README marker.
@@ -104,4 +104,4 @@ flowchart TD
 | Service implementation is created inside a reusable UI module. | Couples module to app infrastructure. |
 | Debug entitlement provider in production. | Paid features may unlock incorrectly. |
 | Long work inside `start(context:)`. | Runtime boot and activation become slow or fragile. |
-| PR title uses `chore:` for product behavior changes. | Version automation will intentionally skip the version update. |
+| Local version script receives a `chore:` title for product behavior changes. | The script intentionally skips the version update for that title. |

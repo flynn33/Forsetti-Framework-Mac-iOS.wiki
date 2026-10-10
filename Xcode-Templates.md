@@ -2,6 +2,10 @@
 
 Forsetti ships Xcode templates for a production starter app, UI modules, service modules, and standalone manifests.
 
+The approved scaffolds are the four `.xctemplate` directories under `XcodeTemplates/Project Templates/Forsetti/`. Install them into Xcode or adapt only their designated scaffold source/JSON files into an independent app-owned project, following the [Consumption Policy](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/CONSUMPTION_POLICY.md).
+
+`ForsettiHostTemplate` is a compiled package library, not a folder of app scaffolds to copy. Do not use the repository root or its `Sources/` tree as the application's foundation.
+
 ## Template Set
 
 | Template | Creates | Use When |
@@ -15,7 +19,7 @@ Forsetti ships Xcode templates for a production starter app, UI modules, service
 
 ```mermaid
 flowchart TD
-    A["Clone repository"] --> B["Run install script"]
+    A["Clone framework outside consumer source tree"] --> B["Run development-time install script"]
     B --> C["Create ~/Library/Developer/Xcode/Templates/Project Templates/Forsetti"]
     C --> D["Copy Forsetti templates"]
     D --> E["Open Xcode"]
@@ -25,6 +29,8 @@ flowchart TD
 ```bash
 Scripts/install-forsetti-xcode-template.sh
 ```
+
+Run this utility from a separate framework checkout. The installer, `.xctemplate` directories, and `TemplateInfo.plist` are development-time material and must not be added to consumer targets or the shipping app bundle. The checkout must not become a vendored dependency, submodule, subtree, or copied app foundation.
 
 To remove installed templates:
 
@@ -61,6 +67,10 @@ The generated app starts in development mode so the module controls are visible 
 | `ContentView.swift` | Chooses developer shell or production app UI. |
 
 The starter app module manifest includes `view_injection` because the generated app module contributes its primary view through `UIContributions`.
+
+Resolve template placeholders and replace sample identities with app-owned identities. Keep Swift descriptors, module registrations, and JSON manifests aligned, and preserve the runtime boot and activation checks. Load manifests from the bundle that owns the app's resources, not `ExampleModuleResources.bundle`.
+
+Add the remote Forsetti Swift package dependency, record its resolved version/revision through the application's dependency-resolution workflow, and select the products each target needs. The app scaffold uses `ForsettiCore`, `ForsettiPlatform`, and `ForsettiHostTemplate`; an app-owned module that only uses core contracts need not directly depend on the platform or host products. Do not use a copied framework tree with `.package(path:)`, invent `import ForsettiFramework`, or expose `ForsettiModulesExample` as a consumer product.
 
 ## Template Manifest Contract
 

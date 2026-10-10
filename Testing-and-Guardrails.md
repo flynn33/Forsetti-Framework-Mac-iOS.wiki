@@ -1,6 +1,8 @@
 # Testing and Guardrails
 
-Forsetti uses tests, scripts, and pull request workflows to keep runtime behavior, versioning, and architecture boundaries stable.
+Forsetti uses local tests and scripts to keep runtime behavior, versioning, and architecture boundaries stable. Hosted PR/version/guardrail workflows were removed on August 16, 2026.
+
+The test targets and commands below verify Forsetti itself in a separate framework checkout. Consumer applications must author app-specific tests, lint rules, verification scripts, and CI configuration for their own modules and integration. Do not transplant Forsetti's `Tests/`, scripts, lint configuration, or `.github/` infrastructure into the app. Follow the [Consumption Policy](https://github.com/flynn33/Forsetti-Framework-Mac-iOS/blob/main/CONSUMPTION_POLICY.md) when selecting products and scaffold outputs.
 
 ## Verification Stack
 
@@ -38,7 +40,7 @@ Scripts/verify-forsetti-guardrails.sh
 
 Run both before pushing runtime, package-boundary, manifest, or template changes.
 
-## Version Workflow Checks
+## Local Version Script Checks
 
 Run this from the repository root:
 
@@ -54,15 +56,17 @@ cp -R version.txt README.md Sources "$tmpdir/"
 )
 ```
 
-Use the script check when editing PR version automation, version files, release configuration, or documentation that describes release behavior. A `docs:` title should produce the next patch version in the copied files; a `chore:` title should skip the update.
+Use the script check when editing the retained version script, version files, release configuration, or documentation that describes release behavior. A `docs:` title produces the next patch version in the copied files; a `chore:` title skips the update.
 
-## CI Workflows
+## Historical CI Workflows
 
-| Workflow | Purpose |
+These hosted workflows were removed from `.github/workflows/` on August 16, 2026 and no longer run. Their former responsibilities are listed for historical context. Run the local commands above for current verification.
+
+| Removed Workflow | Former Purpose |
 | --- | --- |
-| `guardrails.yml` | Runs package tests and repository guardrails. |
-| `lint-pr.yml` | Validates pull request titles against conventional commit-style formats. |
-| `pr-version.yml` | Updates SemVer files on same-repository pull requests unless the PR title is `chore:`. |
+| `guardrails.yml` | Ran package tests and repository guardrails. |
+| `lint-pr.yml` | Validated pull request titles against conventional commit-style formats. |
+| `pr-version.yml` | Updated SemVer files on same-repository pull requests unless the PR title was `chore:`. |
 
 Wiki publishing is manual through the GitHub Wiki repository so curated pages, diagrams, and operational guidance stay separate from repository source changes.
 
@@ -91,7 +95,9 @@ flowchart LR
 | UI/app modules declare contributed IDs. | Activation can validate toolbar, view, slot, route, pointer, and theme IDs. |
 | Service modules do not provide UI contributions. | Runtime boundaries stay clean. |
 
-## Pull Request Quality Flow
+## Historical Pull Request Quality Flow
+
+This diagram records the former hosted flow. Current changes require local verification and an intentional owner-controlled publication step.
 
 ```mermaid
 sequenceDiagram
@@ -122,6 +128,6 @@ sequenceDiagram
 - New platform behavior has platform tests or a documented platform limitation.
 - Architecture-affecting changes pass guardrail scripts.
 - Manifest and template changes keep schema/template/runtime requirements aligned.
-- Version automation changes are smoke-tested locally.
+- Version script changes are smoke-tested locally.
 - Documentation updates accompany behavior changes.
 - Wiki pages are updated manually for architecture, API, workflow, or integration changes.

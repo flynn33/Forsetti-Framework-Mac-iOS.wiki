@@ -2,6 +2,8 @@
 
 Forsetti uses Semantic Versioning (`MAJOR.MINOR.PATCH`) and conventional pull request titles to keep framework version changes explicit, repeatable, and reviewable.
 
+The hosted `pr-version.yml`, `lint-pr.yml`, and `guardrails.yml` workflows were removed on August 16, 2026. They do not run in the current repository. `Scripts/update-pr-version.py` remains available for intentional local version updates; tests and guardrails are run locally.
+
 ## Version Source Map
 
 ```mermaid
@@ -21,11 +23,11 @@ flowchart LR
 | `Sources/ForsettiCore/ForsettiVersion.swift` | Runtime | Supplies the version used by manifest compatibility checks. |
 | `README.md` | Documentation | Displays the current framework version to users. |
 
-The three framework version values must match. `.release-please-manifest.json` is retained release configuration state and is not changed by the PR version workflow.
+The three framework version values must match. `.release-please-manifest.json` is retained release configuration state and is not changed by the local version script.
 
-## PR-Time Version Logic
+## Historical PR-Time Version Logic
 
-`.github/workflows/pr-version.yml` updates framework version files on same-repository pull requests. It reads the target branch version, parses the PR title/body, writes the next SemVer, and commits the version update back to the PR branch when needed.
+The removed `.github/workflows/pr-version.yml` updated framework version files on same-repository pull requests. It read the target branch version, parsed the PR title/body, wrote the next SemVer, and committed the version update back to the PR branch when needed. The following diagram records that former hosted flow; it is not active automation.
 
 ```mermaid
 flowchart TD
@@ -59,22 +61,22 @@ flowchart TD
 | `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `build:`, `style:`, `perf:` | Patch | `docs: expand wiki architecture guide` |
 | `chore:` | None | `chore: rotate repository labels` |
 
-The workflow uses the same supported title types as `lint-pr.yml`. The skip rule is intentional: a `chore:` PR means repository maintenance that should not represent a framework version change. The workflow fails chore PRs if version files already differ from the target branch.
+The retained local script uses these title types. A `chore:` title skips the version update. The former hosted workflow also checked for pre-existing version-file changes in chore PRs; that hosted check is no longer present.
 
 ## Release Handoff
 
-The PR version workflow keeps framework version files aligned before merge. It does not publish releases, tags, or changelog entries. Release publication is a separate post-merge process.
+The local version script updates only the three framework version surfaces. It does not commit, push, or publish releases, tags, or changelog entries. Publication remains separate owner-controlled work.
 
 ```mermaid
 sequenceDiagram
-    participant PR as Pull Request
-    participant Version as PR Version Workflow
+    participant Owner as Owner
+    participant Version as Local Version Script
     participant Main as main
     participant Release as Release Process
 
-    PR->>Version: title/body drive SemVer
-    Version-->>PR: version files updated
-    PR->>Main: merge
+    Owner->>Version: supply base version and title/body when updating version
+    Version-->>Owner: version files updated
+    Owner->>Main: verify and publish intended changes
     Main->>Release: prepare changelog, tag, and release when applicable
 ```
 
@@ -86,7 +88,9 @@ sequenceDiagram
 - Version commit, when present, changes only `version.txt`, `Sources/ForsettiCore/ForsettiVersion.swift`, and the README version marker.
 - Changelog and release notes remain accurate for user-visible behavior when a release is published.
 
-## Failure Modes
+## Historical Hosted Workflow Failure Modes
+
+These rows describe the removed PR workflow. For current local use, run the retained script explicitly and keep all three version surfaces aligned.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
